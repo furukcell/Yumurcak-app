@@ -78,7 +78,9 @@ export default function TeacherFormScreen() {
     try {
       const id = teacherId || generateId();
       const now = Date.now();
-      const nextSinifIds = Array.from(new Set(sinifIds.map(String).filter(Boolean)));\n      // Legacy ekranlar tek sınıf alanını kullanmaya devam eder; çoklu atama için sinifIds dizisi saklanır.\n      const nextSinifId = nextSinifIds[0] || '';
+      const nextSinifIds = Array.from(new Set(sinifIds.map(String).filter(Boolean)));
+      // Legacy ekranlar tek sınıf alanını kullanmaya devam eder; çoklu atama için sinifIds dizisi saklanır.
+      const nextSinifId = nextSinifIds[0] || '';
       const teacherSnap = await get(ref(database, `kullanicilar/${id}`));
       const oldTeacher = teacherSnap.exists() ? (teacherSnap.val() || {}) : {};
       const kaydedilenSifre = sifre.trim() || oldTeacher.sifre || '123456';
@@ -151,16 +153,16 @@ export default function TeacherFormScreen() {
         }
       });
 
-      if (nextSinifId) {
-        const targetClass = siniflarData[nextSinifId] || {};
+      nextSinifIds.forEach((classId) => {
+        const targetClass = siniflarData[classId] || {};
         const targetIds = Array.isArray(targetClass.ogretmenIds) ? targetClass.ogretmenIds.map(String) : [];
         const classKresId = targetClass.kresId || nextKresId;
-        updates[`siniflar/${nextSinifId}/ogretmenIds`] = Array.from(new Set([...targetIds, String(id)]));
-        updates[`siniflar/${nextSinifId}/kresId`] = classKresId;
-        updates[`siniflar/${nextSinifId}/updatedAt`] = now;
-        updates[`ogretmenSiniflari/${id}/${nextSinifId}`] = true;
-        updates[`kresSiniflari/${classKresId}/${nextSinifId}`] = true;
-      }
+        updates[`siniflar/${classId}/ogretmenIds`] = Array.from(new Set([...targetIds, String(id)]));
+        updates[`siniflar/${classId}/kresId`] = classKresId;
+        updates[`siniflar/${classId}/updatedAt`] = now;
+        updates[`ogretmenSiniflari/${id}/${classId}`] = true;
+        updates[`kresSiniflari/${classKresId}/${classId}`] = true;
+      });
 
       await update(ref(database), updates);
       setSuccessToast(true);
@@ -237,11 +239,14 @@ export default function TeacherFormScreen() {
           </View>
           <View style={styles.field}>
             <Text style={styles.label}>{t('admin.teacherForm.assignClass')}</Text>
-            {siniflar.length === 0 ? <Text style={styles.bilgi}>{t('admin.teacherForm.createClassFirst')}</Text> : siniflar.map((s) => (
-              <TouchableOpacity key={s.id} style={[styles.sinifBtn, sinifId === s.id && styles.sinifBtnAktif]} onPress={() => setSinifId(sinifId === s.id ? '' : s.id)}>
-                <Text style={[styles.sinifBtnYazi, sinifId === s.id && styles.sinifBtnYaziAktif]}>{s.ad} — {s.yasGrubu}</Text>
-              </TouchableOpacity>
-            ))}
+            {siniflar.length === 0 ? <Text style={styles.bilgi}>{t('admin.teacherForm.createClassFirst')}</Text> : siniflar.map((s) => {
+              const selected = sinifIds.includes(String(s.id));
+              return (
+                <TouchableOpacity key={s.id} style={[styles.sinifBtn, selected && styles.sinifBtnAktif]} onPress={() => setSinifIds((prev) => selected ? prev.filter((id) => id !== String(s.id)) : [...prev, String(s.id)])}>
+                  <Text style={[styles.sinifBtnYazi, selected && styles.sinifBtnYaziAktif]}>{selected ? '✓ ' : ''}{s.ad} — {s.yasGrubu}</Text>
+                </TouchableOpacity>
+              );
+            })}
           </View>
           <TouchableOpacity style={[styles.saveButton, loading && styles.saveButtonDisabled]} onPress={handleSave} disabled={loading}>
             {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.saveButtonText}>{teacherId ? t('common.update') : t('common.create')}</Text>}
