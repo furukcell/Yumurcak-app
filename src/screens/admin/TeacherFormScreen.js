@@ -30,7 +30,7 @@ export default function TeacherFormScreen() {
   const [sifre, setSifre] = useState('');
   const [sifreGoster, setSifreGoster] = useState(false);
   const [ad, setAd] = useState('');
-  const [sinifId, setSinifId] = useState('');
+  const [sinifIds, setSinifIds] = useState([]);
   const [siniflar, setSiniflar] = useState([]);
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
@@ -60,7 +60,7 @@ export default function TeacherFormScreen() {
           setKullaniciAdi(data.kullaniciAdi || '');
           setOldKullaniciAdi(data.kullaniciAdi || '');
           setAd(data.ad || '');
-          setSinifId(data.sinifId || '');
+          setSinifIds(Array.isArray(data.sinifIds) ? data.sinifIds.map(String) : (data.sinifId ? [String(data.sinifId)] : []));
         }
       }
       setFetching(false);
@@ -78,7 +78,7 @@ export default function TeacherFormScreen() {
     try {
       const id = teacherId || generateId();
       const now = Date.now();
-      const nextSinifId = sinifId || '';
+      const nextSinifIds = Array.from(new Set(sinifIds.map(String).filter(Boolean)));\n      // Legacy ekranlar tek sınıf alanını kullanmaya devam eder; çoklu atama için sinifIds dizisi saklanır.\n      const nextSinifId = nextSinifIds[0] || '';
       const teacherSnap = await get(ref(database, `kullanicilar/${id}`));
       const oldTeacher = teacherSnap.exists() ? (teacherSnap.val() || {}) : {};
       const kaydedilenSifre = sifre.trim() || oldTeacher.sifre || '123456';
@@ -118,7 +118,7 @@ export default function TeacherFormScreen() {
         sifre: kaydedilenSifre,
         ad: ad.trim(),
         rol: 'ogretmen',
-        sinifId: nextSinifId,
+        sinifId: nextSinifId,\n        sinifIds: nextSinifIds,
         kresId: nextKresId,
         authUid,
         email,
@@ -144,7 +144,7 @@ export default function TeacherFormScreen() {
 
       Object.entries(siniflarData).forEach(([classId, classData]) => {
         const mevcutIds = Array.isArray(classData?.ogretmenIds) ? classData.ogretmenIds.map(String) : [];
-        if (mevcutIds.includes(String(id)) && classId !== nextSinifId) {
+        if (mevcutIds.includes(String(id)) && !nextSinifIds.includes(String(classId))) {
           updates[`siniflar/${classId}/ogretmenIds`] = mevcutIds.filter((teacherItemId) => teacherItemId !== String(id));
           updates[`siniflar/${classId}/updatedAt`] = now;
           updates[`ogretmenSiniflari/${id}/${classId}`] = null;
