@@ -87,14 +87,19 @@ export default function ParentPaymentsScreen({ navigation }) {
 
   if (loading) return <LoadingScreen text={t('parent.payments.loading')} />;
 
-  const iban = kres?.iban || kres?.IBAN || kres?.bankaIban || kres?.hesapIban || '';\n  const ibanHolder = kres?.ibanAdSoyad || kres?.ibanHesapSahibi || kres?.hesapSahibi || '';
+  const iban = kres?.iban || kres?.IBAN || kres?.bankaIban || kres?.hesapIban || '';
+  const ibanHolder = kres?.ibanAdSoyad || kres?.ibanHesapSahibi || kres?.hesapSahibi || '';
 
   function showIban() {
     if (!iban) {
       Alert.alert(t('parent.payments.ibanTitle'), t('parent.payments.ibanMissingDesc'));
       return;
     }
-    Alert.alert(t('parent.payments.institutionIbanTitle'), `${ibanHolder ? `${ibanHolder}\\n\\n` : ''}${iban}`, [\n      ...(ibanHolder ? [{ text: 'Hesap sahibini kopyala', onPress: () => Clipboard.setStringAsync(ibanHolder) }] : []),\n      { text: 'IBAN kopyala', onPress: () => Clipboard.setStringAsync(iban) },\n      { text: 'İkisini birlikte kopyala', onPress: () => Clipboard.setStringAsync(`${ibanHolder ? `${ibanHolder}\\n` : ''}${iban}`) },\n      { text: 'Kapat', style: 'cancel' },\n    ]);
+    Alert.alert(t('parent.payments.institutionIbanTitle'), `${ibanHolder ? `${ibanHolder}\\n\\n` : ''}${iban}`, [\n      ...(ibanHolder ? [{ text: 'Hesap sahibini kopyala', onPress: () => Clipboard.setStringAsync(ibanHolder) }] : []),
+      { text: 'IBAN kopyala', onPress: () => Clipboard.setStringAsync(iban) },
+      { text: 'İkisini birlikte kopyala', onPress: () => Clipboard.setStringAsync(`${ibanHolder ? `${ibanHolder}\\n` : ''}${iban}`) },
+      { text: 'Kapat', style: 'cancel' },
+    ]);
   }
 
   return (
