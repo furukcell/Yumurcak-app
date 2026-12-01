@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, Image, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, Text, Image, ActivityIndicator, StyleSheet, TouchableOpacity } from 'react-native';
 import { onValue, ref, query, orderByChild, equalTo } from 'firebase/database';
 
 import { database } from '../config/firebase';
@@ -25,6 +25,7 @@ export default function RootNavigator() {
   const [subscription, setSubscription] = useState(null);
   const [subscriptionKresId, setSubscriptionKresId] = useState(undefined);
   const [resolvedSinifId, setResolvedSinifId] = useState(null);
+  const [selectedPanelRole, setSelectedPanelRole] = useState(null);
 
   // Kreşe özel splash ekranı, veri hızlı yüklendiğinde göz açıp kapayana kadar
   // (birkaç yüz milisaniye) kaybolup fark edilmiyordu. Veri ne kadar hızlı
@@ -43,6 +44,9 @@ export default function RootNavigator() {
   }, [kullanici?.uid]);
 
   const role = kullanici?.rol;
+  const roles = Array.isArray(kullanici?.roller) ? kullanici.roller : [role];
+  const hasDualPanel = roles.includes(ROLLER.OGRETMEN) && roles.includes(ROLLER.YONETICI);
+  const activeRole = hasDualPanel ? (selectedPanelRole || null) : role;
   const kresId = kullanici?.kresId;
   const userId = kullanici?.uid || kullanici?.id;
   const userSinifId = kullanici?.sinifId || null;
@@ -93,7 +97,7 @@ export default function RootNavigator() {
       return undefined;
     }
 
-    if (role === ROLLER.OGRETMEN) {
+    if (activeRole === ROLLER.OGRETMEN) {
       const unsubscribe = onValue(
         query(ref(database, 'siniflar'), orderByChild('kresId'), equalTo(kresId)),
         (snap) => {
@@ -123,7 +127,7 @@ export default function RootNavigator() {
       return () => unsubscribe();
     }
 
-    if (role === ROLLER.VELI) {
+    if (activeRole === ROLLER.VELI) {
       const unsubscribe = onValue(
         query(ref(database, 'cocuklar'), orderByChild('kresId'), equalTo(kresId)),
         (snap) => {
@@ -155,7 +159,7 @@ export default function RootNavigator() {
     }
 
     return undefined;
-  }, [kullanici, role, userId, userSinifId, kresId]);
+  }, [kullanici, role, activeRole, userId, userSinifId, kresId]);
 
   const subscriptionStatus = useMemo(() => getSubscriptionStatus(subscription), [subscription]);
 
@@ -221,31 +225,55 @@ export default function RootNavigator() {
     return <SuperAdminStack />;
   }
 
+  if (hasDualPanel && !selectedPanelRole) {
+    return withTheme(
+      <View style={s.panelChooser}>
+        <Text style={s.panelChooserTitle}>Hangi paneli açmak istiyorsun?</Text>
+        <TouchableOpacity style={s.panelChoice} onPress={() => setSelectedPanelRole(ROLLER.OGRETMEN)}><Text style={s.panelChoiceText}>👩‍🏫 Öğretmen Paneli</Text></TouchableOpacity>
+        <TouchableOpacity style={s.panelChoice} onPress={() => setSelectedPanelRole(ROLLER.YONETICI)}><Text style={s.panelChoiceText}>🏫 Yönetici Paneli</Text></TouchableOpacity>
+      </View>
+    );
+  }
+
   if (subscriptionStatus.blocked) {
-    if (role === ROLLER.YONETICI) {
+    if (activeRole === ROLLER.YONETICI) {
       return withTheme(<AdminSubscriptionScreen />);
     }
 
-    if (role === ROLLER.OGRETMEN || role === ROLLER.VELI || role === ROLLER.SERVISCI) {
+    if (activeRole === ROLLER.OGRETMEN || activeRole === ROLLER.VELI || activeRole === ROLLER.SERVISCI) {
       return withTheme(<SubscriptionBlockedScreen subscription={subscription} />);
     }
   }
 
-  switch (role) {
-    case ROLLER.YONETICI:
-      return withTheme(<AdminStack />);
-    case ROLLER.OGRETMEN:
-      return withTheme(<TeacherStack />);
-    case ROLLER.VELI:
-      return withTheme(<ParentStack />);
-    case ROLLER.SERVISCI:
-      return withTheme(<ServisciStack />);
-    default:
-      return <AuthStack />;
-  }
+  const activeStack = (() => {
+    switch (activeRole) {
+      case ROLLER.YONETICI: return <AdminStack />;
+      case ROLLER.OGRETMEN: return <TeacherStack />;
+      case ROLLER.VELI: return <ParentStack />;
+      case ROLLER.SERVISCI: return <ServisciStack />;
+      default: return <AuthStack />;
+    }
+  })();
+
+  return withTheme(
+    <View style={{ flex: 1 }}>
+      {activeStack}
+      {hasDualPanel ? (
+        <TouchableOpacity style={s.panelSwitchButton} onPress={() => setSelectedPanelRole(activeRole === ROLLER.YONETICI ? ROLLER.OGRETMEN : ROLLER.YONETICI)}>
+          <Text style={s.panelSwitchText}>↔ {activeRole === ROLLER.YONETICI ? 'Öğretmen Paneline' : 'Yönetici Paneline'} geç</Text>
+        </TouchableOpacity>
+      ) : null}
+    </View>
+  );
 }
 
 const s = StyleSheet.create({
+  panelChooser: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, backgroundColor: '#F8F6FF' },
+  panelChooserTitle: { fontSize: 22, fontWeight: '900', color: '#191A23', textAlign: 'center', marginBottom: 24 },
+  panelChoice: { width: '100%', padding: 20, borderRadius: 18, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#EEEAF8', marginBottom: 14 },
+  panelChoiceText: { fontSize: 18, fontWeight: '900', textAlign: 'center', color: '#6C3DEB' },
+  panelSwitchButton: { position: 'absolute', top: 48, right: 12, zIndex: 999, elevation: 10, backgroundColor: '#6C3DEB', borderRadius: 22, paddingVertical: 10, paddingHorizontal: 14 },
+  panelSwitchText: { color: '#FFFFFF', fontWeight: '900', fontSize: 12 },
   yuklemeEkrani: {
     flex: 1,
     backgroundColor: '#FFF7E8',
