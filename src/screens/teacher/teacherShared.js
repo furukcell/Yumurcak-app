@@ -248,10 +248,6 @@ export function useTeacherData() {
   }, [savedClassPreferenceLoaded, selectedClassId, teacherId]);
 
   useEffect(() => {
-    if (savedClassPreferenceLoaded && selectedClassId && teacherId) set(ref(database, `kullanicilar/${teacherId}/sonAktifSinifId`), selectedClassId).catch(() => {});
-  }, [savedClassPreferenceLoaded, selectedClassId, teacherId]);
-
-  useEffect(() => {
     const classId = currentClass?.id;
     if (!classId) {
       setClassChildren([]);
