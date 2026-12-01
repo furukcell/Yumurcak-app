@@ -372,7 +372,14 @@ export default function AdminInstitutionSettingsScreen() {
           <FormInput label={t('admin.institutionSettings.whatsappLabel')} value={form.whatsapp} onChangeText={(v) => setValue('whatsapp', v)} placeholder="05xx xxx xx xx" keyboardType="phone-pad" />
           <FormInput label={t('admin.institutionSettings.websiteLabel')} value={form.website} onChangeText={(v) => setValue('website', v)} placeholder="https://..." />
           <FormInput label={t('admin.institutionSettings.hoursLabel')} value={form.calismaSaatleri} onChangeText={(v) => setValue('calismaSaatleri', v)} placeholder="08:00 - 18:00" />
-          <FormInput label={t('admin.institutionSettings.noteLabel')} value={form.not} onChangeText={(v) => setValue('not', v)} placeholder={t('admin.institutionSettings.notePlaceholder')} multiline />\n\n          <View style={styles.ibanCard}>\n            <Text style={styles.ibanTitle}>💳 Banka / IBAN Bilgileri</Text>\n            <Text style={styles.ibanDesc}>Velilerin ödeme ekranında görüntüleyebileceği hesap bilgileri.</Text>\n            <FormInput label="Hesap sahibi adı soyadı" value={form.ibanAdSoyad} onChangeText={(v) => setValue('ibanAdSoyad', v)} placeholder="Ad Soyad" />\n            <FormInput label="IBAN" value={form.iban} onChangeText={(v) => setValue('iban', v)} placeholder="TR..." />\n          </View>
+          <FormInput label={t('admin.institutionSettings.noteLabel')} value={form.not} onChangeText={(v) => setValue('not', v)} placeholder={t('admin.institutionSettings.notePlaceholder')} multiline />
+
+          <View style={styles.ibanCard}>
+            <Text style={styles.ibanTitle}>💳 Banka / IBAN Bilgileri</Text>
+            <Text style={styles.ibanDesc}>Velilerin ödeme ekranında görüntüleyebileceği hesap bilgileri.</Text>
+            <FormInput label="Hesap sahibi adı soyadı" value={form.ibanAdSoyad} onChangeText={(v) => setValue('ibanAdSoyad', v)} placeholder="Ad Soyad" />
+            <FormInput label="IBAN" value={form.iban} onChangeText={(v) => setValue('iban', v)} placeholder="TR..." />
+          </View>
 
           <TouchableOpacity style={[styles.saveButton, saving && { opacity: 0.6 }]} onPress={save} disabled={saving} activeOpacity={0.85}>
             {saving ? <ActivityIndicator color="#FFF" /> : <Text style={styles.saveText}>{t('admin.institutionSettings.save')}</Text>}
