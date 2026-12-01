@@ -65,6 +65,8 @@ export default function AdminInstitutionSettingsScreen() {
     website: '',
     calismaSaatleri: '',
     not: '',
+    ibanAdSoyad: '',
+    iban: '',
   });
 
   useEffect(() => {
@@ -89,6 +91,8 @@ export default function AdminInstitutionSettingsScreen() {
           website: data.website || '',
           calismaSaatleri: data.calismaSaatleri || '',
           not: data.not || '',
+          ibanAdSoyad: data.ibanAdSoyad || '',
+          iban: data.iban || data.IBAN || data.bankaIban || data.hesapIban || '',
         });
       } catch (err) {
         console.error(err);
@@ -126,6 +130,8 @@ export default function AdminInstitutionSettingsScreen() {
         website: form.website.trim(),
         calismaSaatleri: form.calismaSaatleri.trim(),
         not: form.not.trim(),
+        ibanAdSoyad: form.ibanAdSoyad.trim(),
+        iban: form.iban.trim().replace(/\s+/g, '').toUpperCase(),
         yoneticiId: kullanici?.uid || kullanici?.id || '',
         updatedAt: Date.now(),
       });
@@ -366,7 +372,7 @@ export default function AdminInstitutionSettingsScreen() {
           <FormInput label={t('admin.institutionSettings.whatsappLabel')} value={form.whatsapp} onChangeText={(v) => setValue('whatsapp', v)} placeholder="05xx xxx xx xx" keyboardType="phone-pad" />
           <FormInput label={t('admin.institutionSettings.websiteLabel')} value={form.website} onChangeText={(v) => setValue('website', v)} placeholder="https://..." />
           <FormInput label={t('admin.institutionSettings.hoursLabel')} value={form.calismaSaatleri} onChangeText={(v) => setValue('calismaSaatleri', v)} placeholder="08:00 - 18:00" />
-          <FormInput label={t('admin.institutionSettings.noteLabel')} value={form.not} onChangeText={(v) => setValue('not', v)} placeholder={t('admin.institutionSettings.notePlaceholder')} multiline />
+          <FormInput label={t('admin.institutionSettings.noteLabel')} value={form.not} onChangeText={(v) => setValue('not', v)} placeholder={t('admin.institutionSettings.notePlaceholder')} multiline />\n\n          <View style={styles.ibanCard}>\n            <Text style={styles.ibanTitle}>💳 Banka / IBAN Bilgileri</Text>\n            <Text style={styles.ibanDesc}>Velilerin ödeme ekranında görüntüleyebileceği hesap bilgileri.</Text>\n            <FormInput label="Hesap sahibi adı soyadı" value={form.ibanAdSoyad} onChangeText={(v) => setValue('ibanAdSoyad', v)} placeholder="Ad Soyad" />\n            <FormInput label="IBAN" value={form.iban} onChangeText={(v) => setValue('iban', v)} placeholder="TR..." />\n          </View>
 
           <TouchableOpacity style={[styles.saveButton, saving && { opacity: 0.6 }]} onPress={save} disabled={saving} activeOpacity={0.85}>
             {saving ? <ActivityIndicator color="#FFF" /> : <Text style={styles.saveText}>{t('admin.institutionSettings.save')}</Text>}
@@ -424,7 +430,7 @@ const styles = StyleSheet.create({
   legalGrid: { gap: 8 },
   legalButton: { backgroundColor: THEME.primarySoft, borderRadius: 14, padding: 13, borderWidth: 1, borderColor: THEME.border },
   legalButtonText: { color: THEME.primaryDark, fontWeight: '900' },
-  inputBlock: { marginBottom: 12 },
+  ibanCard: { backgroundColor: THEME.card, borderRadius: 18, padding: 15, borderWidth: 1, borderColor: THEME.border, marginBottom: 16 },\n  ibanTitle: { color: THEME.text, fontWeight: '900', fontSize: 17, marginBottom: 5 },\n  ibanDesc: { color: THEME.muted, fontWeight: '700', marginBottom: 12 },\n  inputBlock: { marginBottom: 12 },
   label: { color: THEME.text, fontWeight: '900', marginBottom: 7 },
   input: { backgroundColor: THEME.card, borderRadius: 14, padding: 13, color: THEME.text, borderWidth: 1, borderColor: THEME.border, fontWeight: '700' },
   textArea: { minHeight: 92, textAlignVertical: 'top' },
