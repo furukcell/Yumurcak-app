@@ -86,14 +86,14 @@ export default function ParentPaymentsScreen({ navigation }) {
 
   if (loading) return <LoadingScreen text={t('parent.payments.loading')} />;
 
-  const iban = kres?.iban || kres?.IBAN || kres?.bankaIban || kres?.hesapIban || '';
+  const iban = kres?.iban || kres?.IBAN || kres?.bankaIban || kres?.hesapIban || '';\n  const ibanHolder = kres?.ibanAdSoyad || kres?.ibanHesapSahibi || kres?.hesapSahibi || '';
 
   function showIban() {
     if (!iban) {
       Alert.alert(t('parent.payments.ibanTitle'), t('parent.payments.ibanMissingDesc'));
       return;
     }
-    Alert.alert(t('parent.payments.institutionIbanTitle'), iban);
+    Alert.alert(t('parent.payments.institutionIbanTitle'), `${ibanHolder ? `${ibanHolder}\\n\\n` : ''}${iban}`);
   }
 
   return (
