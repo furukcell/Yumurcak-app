@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -177,69 +177,75 @@ export function useTeacherData() {
   const [medicalMap, setMedicalMap] = useState({});
   const [dutyRoster, setDutyRoster] = useState([]);
 
+  const selectedClassIdRef = useRef(selectedClassId);
+  selectedClassIdRef.current = selectedClassId;
+
   useEffect(() => {
     if (!teacherId) {
-      setCurrentClass(null);
-      setAvailableClasses([]);
-      setLoading(false);
+      setCurrentClass(null); setAvailableClasses([]); setLoading(false);
       return undefined;
     }
-
     setLoading(true);
-    setSavedClassPreferenceLoaded(false);
-    let cancelled = false;
-    get(ref(database, `kullanicilar/${teacherId}/sonAktifSinifId`)).then((snap) => {
-      if (!cancelled) {
-        const savedId = snap.val();
-        if (savedId) setSelectedClassId(String(savedId));
-        setSavedClassPreferenceLoaded(true);
+    let cancelled = false, indexUnsub = null, fallbackUnsub = null, classListUnsubs = [];
+    let classMap = {}, ids = [];
+    const clearClassList = () => { classListUnsubs.forEach((u) => u && u()); classListUnsubs = []; };
+    const publish = () => {
+      const list = ids.map((id) => classMap[id]).filter(Boolean);
+      setAvailableClasses(list);
+      const pref = selectedClassIdRef.current;
+      const chosenId = pref && ids.includes(pref) ? pref : (kullanici?.sinifId && ids.includes(kullanici.sinifId) ? kullanici.sinifId : ids[0]);
+      const chosen = classMap[chosenId];
+      if (chosen) {
+        setCurrentClass(chosen); setLoading(false);
+        if (chosenId !== pref) { selectedClassIdRef.current = chosenId; setSelectedClassId(chosenId); }
       }
-    }).catch(() => { if (!cancelled) setSavedClassPreferenceLoaded(true); });
-    let classUnsub = null;
-    let classListUnsubs = [];
-    let fallbackUnsub = null;
-    const clearClassListener = () => { if (classUnsub) classUnsub(); classUnsub = null; };
-    const clearClassListListeners = () => { classListUnsubs.forEach((unsub) => unsub && unsub()); classListUnsubs = []; };
-
-    const startFallback = () => {
-      clearClassListener();
-      clearClassListListeners();
+    };
+    const fallback = () => {
+      clearClassList();
       if (fallbackUnsub) return;
       fallbackUnsub = listenValue('siniflar', (data) => {
-        const classes = toList(data).filter((item) => asArray(item.ogretmenIds).includes(teacherId) || item.ogretmenId === teacherId || item.id === kullanici?.sinifId);
-        setAvailableClasses(classes);
-        const chosen = classes.find((item) => item.id === selectedClassId) || classes.find((item) => item.id === kullanici?.sinifId) || classes[0] || null;
+        const list = toList(data).filter((item) => asArray(item.ogretmenIds).includes(teacherId) || item.ogretmenId === teacherId || item.id === kullanici?.sinifId);
+        setAvailableClasses(list);
+        const chosen = list.find((item) => item.id === selectedClassIdRef.current) || list.find((item) => item.id === kullanici?.sinifId) || list[0] || null;
         setCurrentClass(chosen);
-        if (chosen && chosen.id !== selectedClassId) setSelectedClassId(chosen.id);
+        if (chosen && chosen.id !== selectedClassIdRef.current) { selectedClassIdRef.current = chosen.id; setSelectedClassId(chosen.id); }
         setLoading(false);
       }, () => { setAvailableClasses([]); setCurrentClass(null); setLoading(false); });
     };
+    const start = async () => {
+      try {
+        const snap = await get(ref(database, `kullanicilar/${teacherId}/sonAktifSinifId`));
+        if (cancelled) return;
+        const saved = snap.val();
+        if (saved) { selectedClassIdRef.current = String(saved); setSelectedClassId(String(saved)); }
+        setSavedClassPreferenceLoaded(true);
+      } catch { if (!cancelled) setSavedClassPreferenceLoaded(true); }
+      if (cancelled) return;
+      indexUnsub = listenValue(`ogretmenSiniflari/${teacherId}`, (data) => {
+        ids = indexIds(data);
+        if (!ids.length) { fallback(); return; }
+        if (fallbackUnsub) { fallbackUnsub(); fallbackUnsub = null; }
+        clearClassList(); classMap = {};
+        ids.forEach((id) => classListUnsubs.push(listenValue(`siniflar/${id}`, (data) => {
+          const obj = safeObject(data); if (Object.keys(obj).length) classMap[id] = { id, ...obj }; else delete classMap[id];
+          publish();
+        }, fallback)));
+      }, fallback);
+    };
+    start();
+    return () => { cancelled = true; indexUnsub && indexUnsub(); clearClassList(); if (fallbackUnsub) fallbackUnsub(); };
+  }, [teacherId, kullanici?.sinifId]);
 
-    const indexUnsub = listenValue(`ogretmenSiniflari/${teacherId}`, (data) => {
-      const ids = indexIds(data);
-      if (!ids.length) { startFallback(); return; }
-      if (fallbackUnsub) { fallbackUnsub(); fallbackUnsub = null; }
-      clearClassListener();
-      clearClassListListeners();
-      const classMap = {};
-      const publishClasses = () => {
-        const list = ids.map((id) => classMap[id]).filter(Boolean);
-        setAvailableClasses(list);
-        const chosenId = selectedClassId && ids.includes(selectedClassId) ? selectedClassId : (kullanici?.sinifId && ids.includes(kullanici.sinifId) ? kullanici.sinifId : ids[0]);
-        const chosen = classMap[chosenId];
-        if (chosen) { setCurrentClass(chosen); if (chosenId !== selectedClassId) setSelectedClassId(chosenId); setLoading(false); }
-      };
-      ids.forEach((classId) => {
-        classListUnsubs.push(listenValue(`siniflar/${classId}`, (classData) => {
-          const obj = safeObject(classData);
-          if (Object.keys(obj).length) classMap[classId] = { id: classId, ...obj }; else delete classMap[classId];
-          publishClasses();
-        }, startFallback));
-      });
-    }, startFallback);
+  const handleClassSelection = (classId) => {
+    const id = String(classId); selectedClassIdRef.current = id; setSelectedClassId(id);
+    const chosen = availableClasses.find((item) => String(item.id) === id);
+    if (chosen) setCurrentClass(chosen);
+    if (teacherId) set(ref(database, `kullanicilar/${teacherId}/sonAktifSinifId`), id).catch(() => {});
+  };
 
-    return () => { cancelled = true; indexUnsub && indexUnsub(); clearClassListener(); clearClassListListeners(); if (fallbackUnsub) fallbackUnsub(); };
-  }, [teacherId, kullanici?.sinifId, selectedClassId]);
+  useEffect(() => {
+    if (savedClassPreferenceLoaded && selectedClassId && teacherId) set(ref(database, `kullanicilar/${teacherId}/sonAktifSinifId`), selectedClassId).catch(() => {});
+  }, [savedClassPreferenceLoaded, selectedClassId, teacherId]);
 
   useEffect(() => {
     if (savedClassPreferenceLoaded && selectedClassId && teacherId) set(ref(database, `kullanicilar/${teacherId}/sonAktifSinifId`), selectedClassId).catch(() => {});
@@ -397,7 +403,7 @@ export function useTeacherData() {
     return reports.filter((item) => childIds.has(item.cocukId)).sort((a, b) => String(b.tarih || b.createdAt || '').localeCompare(String(a.tarih || a.createdAt || '')));
   }, [reports, classChildren]);
 
-  return { kullanici, cikisYap, teacherId, loading, users, kresId, kurum, kresAdi, currentClass, availableClasses, selectedClassId, setSelectedClassId, classChildren, reports: classReports, announcements, meals, events, schedules, attendance, medicalMap, dutyRoster };
+  return { kullanici, cikisYap, teacherId, loading, users, kresId, kurum, kresAdi, currentClass, availableClasses, selectedClassId, setSelectedClassId: handleClassSelection, classChildren, reports: classReports, announcements, meals, events, schedules, attendance, medicalMap, dutyRoster };
 }
 
 function createStyles(theme) {
