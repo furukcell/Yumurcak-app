@@ -95,7 +95,8 @@ export default function ParentPaymentsScreen({ navigation }) {
       Alert.alert(t('parent.payments.ibanTitle'), t('parent.payments.ibanMissingDesc'));
       return;
     }
-    Alert.alert(t('parent.payments.institutionIbanTitle'), `${ibanHolder ? `${ibanHolder}\\n\\n` : ''}${iban}`, [\n      ...(ibanHolder ? [{ text: 'Hesap sahibini kopyala', onPress: () => Clipboard.setStringAsync(ibanHolder) }] : []),
+    Alert.alert(t('parent.payments.institutionIbanTitle'), `${ibanHolder ? `${ibanHolder}\\n\\n` : ''}${iban}`, [
+      ...(ibanHolder ? [{ text: 'Hesap sahibini kopyala', onPress: () => Clipboard.setStringAsync(ibanHolder) }] : []),
       { text: 'IBAN kopyala', onPress: () => Clipboard.setStringAsync(iban) },
       { text: 'İkisini birlikte kopyala', onPress: () => Clipboard.setStringAsync(`${ibanHolder ? `${ibanHolder}\\n` : ''}${iban}`) },
       { text: 'Kapat', style: 'cancel' },
