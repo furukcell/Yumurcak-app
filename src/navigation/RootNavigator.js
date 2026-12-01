@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, Image, ActivityIndicator, StyleSheet, TouchableOpacity } from 'react-native';
-import { onValue, ref, query, orderByChild, equalTo } from 'firebase/database';
+import { onValue, ref, query, orderByChild, equalTo, get, set } from 'firebase/database';
 
 import { database } from '../config/firebase';
 import { useAuth } from '../context/AuthContext';
@@ -26,6 +26,7 @@ export default function RootNavigator() {
   const [subscriptionKresId, setSubscriptionKresId] = useState(undefined);
   const [resolvedSinifId, setResolvedSinifId] = useState(null);
   const [selectedPanelRole, setSelectedPanelRole] = useState(null);
+  const [panelPreferenceLoaded, setPanelPreferenceLoaded] = useState(false);
 
   // Kreşe özel splash ekranı, veri hızlı yüklendiğinde göz açıp kapayana kadar
   // (birkaç yüz milisaniye) kaybolup fark edilmiyordu. Veri ne kadar hızlı
@@ -49,6 +50,26 @@ export default function RootNavigator() {
   const activeRole = hasDualPanel ? (selectedPanelRole || null) : role;
   const kresId = kullanici?.kresId;
   const userId = kullanici?.uid || kullanici?.id;
+
+  useEffect(() => {
+    setSelectedPanelRole(null);
+    setPanelPreferenceLoaded(false);
+    if (!userId || !hasDualPanel) { setPanelPreferenceLoaded(true); return undefined; }
+    let cancelled = false;
+    get(ref(database, `kullanicilar/${userId}/sonAktifPanel`)).then((snap) => {
+      if (!cancelled) {
+        const saved = snap.val();
+        if (saved === ROLLER.OGRETMEN || saved === ROLLER.YONETICI) setSelectedPanelRole(saved);
+        setPanelPreferenceLoaded(true);
+      }
+    }).catch(() => { if (!cancelled) setPanelPreferenceLoaded(true); });
+    return () => { cancelled = true; };
+  }, [userId, hasDualPanel]);
+
+  const selectPanelRole = (panelRole) => {
+    setSelectedPanelRole(panelRole);
+    if (userId) set(ref(database, `kullanicilar/${userId}/sonAktifPanel`), panelRole).catch(() => {});
+  };
   const userSinifId = kullanici?.sinifId || null;
   const classThemeSinifId = userSinifId || resolvedSinifId || null;
 
@@ -173,7 +194,7 @@ export default function RootNavigator() {
     </ThemeProvider>
   );
 
-    if (yukleniyor || subLoading || !subscriptionReady || !minSplashSuresiDoldu) {
+    if (yukleniyor || subLoading || !subscriptionReady || !minSplashSuresiDoldu || (hasDualPanel && !panelPreferenceLoaded)) {
     if (role !== ROLLER.SUPERADMIN && kres?.splashUrl) {
       return (
         <View style={s.customSplash}>
