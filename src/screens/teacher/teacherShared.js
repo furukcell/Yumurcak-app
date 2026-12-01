@@ -162,6 +162,8 @@ export function useTeacherData() {
   const teacherId = kullanici?.uid || kullanici?.id;
   const [loading, setLoading] = useState(true);
   const [currentClass, setCurrentClass] = useState(null);
+  const [availableClasses, setAvailableClasses] = useState([]);
+  const [selectedClassId, setSelectedClassId] = useState(null);
   const [classChildren, setClassChildren] = useState([]);
   const [users, setUsers] = useState({});
   const [kresler, setKresler] = useState({});
@@ -177,65 +179,57 @@ export function useTeacherData() {
   useEffect(() => {
     if (!teacherId) {
       setCurrentClass(null);
+      setAvailableClasses([]);
       setLoading(false);
       return undefined;
     }
 
     setLoading(true);
     let classUnsub = null;
+    let classListUnsubs = [];
     let fallbackUnsub = null;
-
-    const clearClassListener = () => {
-      if (classUnsub) classUnsub();
-      classUnsub = null;
-    };
+    const clearClassListener = () => { if (classUnsub) classUnsub(); classUnsub = null; };
+    const clearClassListListeners = () => { classListUnsubs.forEach((unsub) => unsub && unsub()); classListUnsubs = []; };
 
     const startFallback = () => {
       clearClassListener();
+      clearClassListListeners();
       if (fallbackUnsub) return;
       fallbackUnsub = listenValue('siniflar', (data) => {
-        const classes = toList(data);
-        const found = classes.find((item) => asArray(item.ogretmenIds).includes(teacherId)) ||
-          classes.find((item) => item.ogretmenId === teacherId || item.id === kullanici?.sinifId) ||
-          null;
-        setCurrentClass(found);
+        const classes = toList(data).filter((item) => asArray(item.ogretmenIds).includes(teacherId) || item.ogretmenId === teacherId || item.id === kullanici?.sinifId);
+        setAvailableClasses(classes);
+        const chosen = classes.find((item) => item.id === selectedClassId) || classes.find((item) => item.id === kullanici?.sinifId) || classes[0] || null;
+        setCurrentClass(chosen);
+        if (chosen && chosen.id !== selectedClassId) setSelectedClassId(chosen.id);
         setLoading(false);
-      }, () => {
-        setCurrentClass(null);
-        setLoading(false);
-      });
+      }, () => { setAvailableClasses([]); setCurrentClass(null); setLoading(false); });
     };
 
     const indexUnsub = listenValue(`ogretmenSiniflari/${teacherId}`, (data) => {
       const ids = indexIds(data);
-      const classId = ids[0] || kullanici?.sinifId || null;
-      if (!classId) {
-        startFallback();
-        return;
-      }
-
-      if (fallbackUnsub) {
-        fallbackUnsub();
-        fallbackUnsub = null;
-      }
+      if (!ids.length) { startFallback(); return; }
+      if (fallbackUnsub) { fallbackUnsub(); fallbackUnsub = null; }
       clearClassListener();
-      classUnsub = listenValue(`siniflar/${classId}`, (classData) => {
-        const classObj = safeObject(classData);
-        if (Object.keys(classObj).length === 0) {
-          startFallback();
-          return;
-        }
-        setCurrentClass({ id: classId, ...classObj });
-        setLoading(false);
-      }, startFallback);
+      clearClassListListeners();
+      const classMap = {};
+      const publishClasses = () => {
+        const list = ids.map((id) => classMap[id]).filter(Boolean);
+        setAvailableClasses(list);
+        const chosenId = selectedClassId && ids.includes(selectedClassId) ? selectedClassId : (kullanici?.sinifId && ids.includes(kullanici.sinifId) ? kullanici.sinifId : ids[0]);
+        const chosen = classMap[chosenId];
+        if (chosen) { setCurrentClass(chosen); if (chosenId !== selectedClassId) setSelectedClassId(chosenId); setLoading(false); }
+      };
+      ids.forEach((classId) => {
+        classListUnsubs.push(listenValue(`siniflar/${classId}`, (classData) => {
+          const obj = safeObject(classData);
+          if (Object.keys(obj).length) classMap[classId] = { id: classId, ...obj }; else delete classMap[classId];
+          publishClasses();
+        }, startFallback));
+      });
     }, startFallback);
 
-    return () => {
-      indexUnsub && indexUnsub();
-      clearClassListener();
-      if (fallbackUnsub) fallbackUnsub();
-    };
-  }, [teacherId, kullanici?.sinifId]);
+    return () => { indexUnsub && indexUnsub(); clearClassListener(); clearClassListListeners(); if (fallbackUnsub) fallbackUnsub(); };
+  }, [teacherId, kullanici?.sinifId, selectedClassId]);
 
   useEffect(() => {
     const classId = currentClass?.id;
@@ -389,7 +383,7 @@ export function useTeacherData() {
     return reports.filter((item) => childIds.has(item.cocukId)).sort((a, b) => String(b.tarih || b.createdAt || '').localeCompare(String(a.tarih || a.createdAt || '')));
   }, [reports, classChildren]);
 
-  return { kullanici, cikisYap, teacherId, loading, users, kresId, kurum, kresAdi, currentClass, classChildren, reports: classReports, announcements, meals, events, schedules, attendance, medicalMap, dutyRoster };
+  return { kullanici, cikisYap, teacherId, loading, users, kresId, kurum, kresAdi, currentClass, availableClasses, selectedClassId, setSelectedClassId, classChildren, reports: classReports, announcements, meals, events, schedules, attendance, medicalMap, dutyRoster };
 }
 
 function createStyles(theme) {
