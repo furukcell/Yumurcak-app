@@ -38,7 +38,7 @@ function buildMenu(t) {
 export default function TeacherDashboardScreen() {
   const navigation = useNavigation();
   const { t } = useTranslation();
-  const { loading, kullanici, kresAdi, kresId, currentClass, classChildren, reports, attendance, meals, schedules } = useTeacherData();
+  const { loading, kullanici, kresAdi, kresId, currentClass, availableClasses, selectedClassId, setSelectedClassId, classChildren, reports, attendance, meals, schedules } = useTeacherData();
   const teacherId = kullanici?.uid || kullanici?.id;
   const unreadMessages = useUnreadMessagesCount(teacherId);
   const { theme } = useAppTheme();
@@ -73,6 +73,19 @@ export default function TeacherDashboardScreen() {
               </TouchableOpacity>
             </View>
           </View>
+
+          {availableClasses.length > 1 ? (
+            <View style={styles.classSwitchWrap}>
+              <Text style={styles.classSwitchLabel}>Sınıfını seç</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.classSwitchRow}>
+                {availableClasses.map((item) => (
+                  <TouchableOpacity key={item.id} style={[styles.classSwitchChip, selectedClassId === item.id && styles.classSwitchChipActive]} onPress={() => setSelectedClassId(item.id)} activeOpacity={0.8}>
+                    <Text style={[styles.classSwitchChipText, selectedClassId === item.id && styles.classSwitchChipTextActive]}>{item.ad || 'Sınıf'}</Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+            </View>
+          ) : null}
 
           {currentClass ? (
             <View style={styles.hero}>
@@ -146,6 +159,13 @@ const createStyles = (theme) => StyleSheet.create({
   avatar: { width: 54, height: 54, borderRadius: 27, backgroundColor: theme.card, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: theme.border, overflow: 'hidden' },
   avatarImage: { width: 54, height: 54, borderRadius: 27 },
   avatarText: { fontSize: 27 },
+  classSwitchWrap: { marginBottom: 12 },
+  classSwitchLabel: { color: theme.muted, fontSize: 13, fontWeight: '800', marginBottom: 8 },
+  classSwitchRow: { gap: 8 },
+  classSwitchChip: { paddingVertical: 9, paddingHorizontal: 14, borderRadius: 18, borderWidth: 1, borderColor: theme.border, backgroundColor: theme.card },
+  classSwitchChipActive: { backgroundColor: theme.primary, borderColor: theme.primary },
+  classSwitchChipText: { color: theme.text, fontWeight: '800' },
+  classSwitchChipTextActive: { color: '#FFF' },
   hero: { backgroundColor: theme.primary, borderRadius: 24, padding: 18, marginBottom: 22 },
   heroTitle: { color: '#FFF', fontSize: 22, fontWeight: '900' },
   heroSub: { color: 'rgba(255,255,255,0.82)', marginTop: 4, fontWeight: '700' },
