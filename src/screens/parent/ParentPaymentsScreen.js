@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Alert } from 'react-native';
+import * as Clipboard from 'expo-clipboard';
 import { useTranslation } from 'react-i18next';
 import { ScreenShell, useNodeList, useParentBase, LoadingScreen, EmptyState, includesId, pad2 } from './parentShared';
 import { useAppTheme } from '../../theme/ThemeProvider';
@@ -93,7 +94,7 @@ export default function ParentPaymentsScreen({ navigation }) {
       Alert.alert(t('parent.payments.ibanTitle'), t('parent.payments.ibanMissingDesc'));
       return;
     }
-    Alert.alert(t('parent.payments.institutionIbanTitle'), `${ibanHolder ? `${ibanHolder}\\n\\n` : ''}${iban}`);
+    Alert.alert(t('parent.payments.institutionIbanTitle'), `${ibanHolder ? `${ibanHolder}\\n\\n` : ''}${iban}`, [\n      ...(ibanHolder ? [{ text: 'Hesap sahibini kopyala', onPress: () => Clipboard.setStringAsync(ibanHolder) }] : []),\n      { text: 'IBAN kopyala', onPress: () => Clipboard.setStringAsync(iban) },\n      { text: 'İkisini birlikte kopyala', onPress: () => Clipboard.setStringAsync(`${ibanHolder ? `${ibanHolder}\\n` : ''}${iban}`) },\n      { text: 'Kapat', style: 'cancel' },\n    ]);
   }
 
   return (
