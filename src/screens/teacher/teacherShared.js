@@ -8,7 +8,7 @@ import {
   Platform,
   StatusBar,
 } from 'react-native';
-import { ref, onValue, query, orderByChild, equalTo } from 'firebase/database';
+import { ref, onValue, query, orderByChild, equalTo, get, set } from 'firebase/database';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../i18n';
 import { database } from '../../config/firebase';
@@ -164,6 +164,7 @@ export function useTeacherData() {
   const [currentClass, setCurrentClass] = useState(null);
   const [availableClasses, setAvailableClasses] = useState([]);
   const [selectedClassId, setSelectedClassId] = useState(null);
+  const [savedClassPreferenceLoaded, setSavedClassPreferenceLoaded] = useState(false);
   const [classChildren, setClassChildren] = useState([]);
   const [users, setUsers] = useState({});
   const [kresler, setKresler] = useState({});
@@ -185,6 +186,15 @@ export function useTeacherData() {
     }
 
     setLoading(true);
+    setSavedClassPreferenceLoaded(false);
+    let cancelled = false;
+    get(ref(database, `kullanicilar/${teacherId}/sonAktifSinifId`)).then((snap) => {
+      if (!cancelled) {
+        const savedId = snap.val();
+        if (savedId) setSelectedClassId(String(savedId));
+        setSavedClassPreferenceLoaded(true);
+      }
+    }).catch(() => { if (!cancelled) setSavedClassPreferenceLoaded(true); });
     let classUnsub = null;
     let classListUnsubs = [];
     let fallbackUnsub = null;
@@ -228,8 +238,12 @@ export function useTeacherData() {
       });
     }, startFallback);
 
-    return () => { indexUnsub && indexUnsub(); clearClassListener(); clearClassListListeners(); if (fallbackUnsub) fallbackUnsub(); };
+    return () => { cancelled = true; indexUnsub && indexUnsub(); clearClassListener(); clearClassListListeners(); if (fallbackUnsub) fallbackUnsub(); };
   }, [teacherId, kullanici?.sinifId, selectedClassId]);
+
+  useEffect(() => {
+    if (savedClassPreferenceLoaded && selectedClassId && teacherId) set(ref(database, `kullanicilar/${teacherId}/sonAktifSinifId`), selectedClassId).catch(() => {});
+  }, [savedClassPreferenceLoaded, selectedClassId, teacherId]);
 
   useEffect(() => {
     const classId = currentClass?.id;
