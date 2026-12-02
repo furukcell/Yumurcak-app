@@ -352,7 +352,7 @@ export default function PaymentListScreen() {
     if (!(amount > 0) || amount > remaining + 0.001) {
       return Alert.alert('Geçersiz tutar', `Tahsilat 0 TL'den büyük ve kalan ${formatMoneyZero(remaining)} tutarını aşmamalı.`);
     }
-    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(tahsilatTarih)) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(tahsilatTarih)) {
       return Alert.alert('Geçersiz tarih', 'Tarihi YYYY-AA-GG biçiminde girin.');
     }
     setTahsilatBusy(true);
