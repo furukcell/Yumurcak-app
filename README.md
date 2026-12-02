@@ -698,7 +698,7 @@ React Native / Expo
 # 🖥️ Web Yönetim Paneli
 
 Mobil uygulamaya ek olarak, kreş yöneticileri için **ayrı bir web admin
-paneli** geliştirilmektedir: [`yumurcak-web-panel`](https://github.com/furukcell/yumurcak-web-panel).
+paneli** geliştirilmiştir: [`yumurcak-web-panel`](https://github.com/furukcell/yumurcak-web-panel).
 
 Panel, mobil koda dokunmadan aynı Firebase projesini (aynı Auth, aynı
 Realtime Database, aynı Storage) kullanır — yani veri tek yerde, mobil
@@ -713,22 +713,6 @@ yapılır; `rol: 'yonetici'` olmayan hesaplar panele giremez.
 Hosting, GitHub Actions ile otomatik deploy. Detaylı mimari kararları
 ve faz planı için bkz. [`docs/web-panel-plan.md`](docs/web-panel-plan.md).
 
-**Durum: Faz 0 – Faz 6 tamamlandı** ✅
-
-```txt
-Faz 0 — Proje İskeleti (giriş, rol kontrolü, panel iskeleti)   ✅
-Faz 1 — Dashboard + İstatistik                                 ✅
-Faz 2 — Çekirdek Yönetim (Çocuk/Öğretmen/Veli/Sınıf CRUD)       ✅
-Faz 3 — İletişim (Duyuru/Etkinlik/Anket/Mesajlar)               ✅
-Faz 4 — Operasyonel (Yemek/Ders/Nöbet/Personel/Servis + PDF)    ✅
-Faz 5 — Finans (Ödemeler)                                       ✅
-Faz 6 — Ayarlar (Kurum/Tema/Abonelik/Kurum Zili/Yasal Belgeler) ✅
-```
-
-Bilinen kapsam dışı noktalar: Servis aylık istatistik sekmesi ve ayrıca planlanan Muhasebe modülü (Gider Takibi, İzin Yönetimi vb.) henüz tamamlanmadı. Web panelinde gerçek abonelik satın alma yapılmaz; abonelik durumu görüntüleme ve mevcut demo/promosyon akışları bulunur.
-
-Mevcut odak, tamamlanan paneli gerçek kurumların günlük işleyişine sorunsuz biçimde yerleştirmek; kurum personelinin ve velilerin sisteme katılımını sağlamak, kurulum sonrası destek vermek ve kullanım geri bildirimlerini ürüne aktarmaktır.
-
 ---
 
 # 🌍 Dil Desteği
@@ -738,13 +722,14 @@ Dil altyapısı projede bulunmaktadır. Türkçe ana kullanım dili olarak ele a
 Mevcut altyapı:
 
 ```txt
-Türkçe   ✅
-İngilizce kaynaklar  ✅
-Rusça kaynaklar  ✅
-Almanca kaynaklar  ✅
-Fransızca kaynaklar  ✅
-i18next  ✅
-LanguageContext  ✅
+Türkçe               ✅
+İngilizce            ✅
+Rusça                ✅
+Almanca              ✅
+Fransızca            ✅
+Arapça               ✅ 
+i18next              ✅
+LanguageContext      ✅
 Dil tercihi saklama  ✅
 ```
 
@@ -758,35 +743,6 @@ Dil desteği altyapısı projede yer alır. Türkçe ana kullanım dilidir; diğ
 
 Yumurcak artık test/pilot kurum arama aşamasını geride bırakmıştır. Gerçek kurumlarla kurulum ve kullanım süreci başlamıştır.
 
-## Mevcut kurum durumu
-
-| Kurum süreci | Durum | Açıklama |
-|---|---|---|
-| İlk gerçek kurum | Kullanım durdu | Kurum uygulamayı denedi; velilerin uygulamayı benimsemesi ve aktif kullanıma geçmesi tarafındaki güçlükler nedeniyle devam etmedi. |
-| İkinci gerçek kurum | Kurulum tamamlanıyor | Kurum kurulumu ve kullanıma hazırlık süreci devam ediyor. |
-
-Bu iki deneyim birbirinden ayrı değerlendirilmelidir: İlk kurumun bırakma nedeni, velilerin uygulamayı kullanmaya geçişinde yaşanan adaptasyon sorunudur. Bu durum tek başına uygulamanın teknik olarak başarısız olduğu anlamına gelmez; onboarding, eğitim ve veli katılımının güçlendirilmesi gerektiğini gösterir.
-
-## Yeni kurum onboarding süreci
-
-1. Kurum ve yönetici hesabının oluşturulması.
-2. Sınıfların, öğretmenlerin, çocukların ve veli hesaplarının tanımlanması.
-3. Öğretmen ve yöneticiye uygulama eğitimi verilmesi.
-4. Velilerin uygulamayı indirmesi, hesaplarına erişmesi ve temel ekranları kullanmaya başlaması.
-5. İlk haftalarda kurumla yakın iletişim kurularak erişim ve kullanım sorunlarının çözülmesi.
-6. Günlük takip, duyuru, galeri ve ödeme gibi temel modüllerin kurumun gerçek iş akışına yerleştirilmesi.
-7. Kullanım geri bildirimlerinin toplanması ve gerekli ürün iyileştirmelerinin yapılması.
-
-## Operasyonel öncelikler
-
-- Kurulumun yalnızca hesap açılmasıyla bitmemesi; öğretmen ve velilerin aktif kullanıma geçmesi.
-- Veli katılımını artıracak kısa ve anlaşılır kullanım anlatımları hazırlamak.
-- Kurum yöneticisi için kurulum ve kullanım kontrol listesi oluşturmak.
-- İlk 7–14 gün boyunca kurumla düzenli iletişim kurmak.
-- Giriş, bildirim, fotoğraf/video yükleme ve günlük rapor gibi kritik akışları gerçek kullanımda izlemek.
-- Gelen talepleri hata, kullanım zorluğu ve yeni özellik isteği olarak ayrı sınıflandırmak.
-- Kullanımın devamlılığını ve aboneliğe dönüşümü kurum bazında takip etmek.
-
 ---
 
 # 📌 Gelecekte Değerlendirilebilecek Geliştirmeler
@@ -794,8 +750,6 @@ Bu iki deneyim birbirinden ayrı değerlendirilmelidir: İlk kurumun bırakma ne
 Şu anda açık bir yapılacaklar listesi bulunmamaktadır. Yeni geliştirmeler kurum geri bildirimleri ve iş ihtiyaçlarına göre ele alınacaktır.
 
 İleride isteğe bağlı olarak değerlendirilebilecek fikirlerden biri, repoda bulunan **Yönetici Asistanı** çalışmasının ürüne entegre edilmesidir. Bu, şu an başlanmış veya taahhüt edilmiş bir iş değil; ihtiyaç oluştuğunda ele alınabilecek bir geliştirme fikridir.
-
----
 
 ---
 
@@ -860,7 +814,6 @@ Yumurcak; kreş yönetimini, günlük çocuk takibini, kurum içi iletişimi ve 
 
 ---
 
----
 
 # 🎯 Yumurcak'ın Bundan Sonraki Hedefi
 
@@ -998,42 +951,24 @@ Bu bölüm, 2 Aralık 2026 tarihinde mobil uygulamaya eklenen ve mevcut modülle
 ## 💳 Gelişmiş Ödeme ve Aidat Yönetimi
 
 - Ödeme hesaplamaları için ortak yardımcı fonksiyonlar eklendi; yönetici ödeme listesi ortak hesaplama sonuçlarını kullanır.
-- Eski sistemden gelen ödenmiş ödeme kayıtlarının hesaplamalarda korunması sağlandı.
 - Yönetici için aidat tarifesi ayar ekranı eklendi ve yönetici menüsüne bağlandı.
-- Ödeme ekranına aidat tarifesi girişi eklendi.
-- Mobil ödeme planları 60 aya kadar desteklenecek şekilde genişletildi.
 - Ödeme planlarında bitiş tarihi üzerinden plan oluşturma desteği eklendi.
-- Ödeme planı ay sonu ve tahsilat tarihi doğrulamaları düzenlendi.
 - Yönetici mobil ekranına kısmi ödeme tahsilat akışı eklendi.
 - Güvenli ödeme ve taksit planı yönetimi geliştirildi.
 - Velilerin kısmi ödemeleri ve tahsilat geçmişini görüntüleyebilmesi sağlandı.
-- Ödeme listesinde filtre etiketleri Türkçeleştirildi ve dar ekranlarda işlem butonlarının yerleşimi iyileştirildi.
 
 ## 📣 Duyuru Detayları ve Görüntülenme Takibi
 
 - Veli duyurularında detay modalı eklendi.
 - Öğretmen duyurularında detay ve veli görüntülenme durumu modalı eklendi.
-- Veli ve öğretmen duyuruyu açtığında görüntülenme takibi yapılması sağlandı.
-- Duyuru görüntülenme takibi için güvenli Firebase Cloud Functions çağrıları ve istemci yardımcıları eklendi.
-- Duyuru alıcıları gönderim sırasında kayıt altına alınacak şekilde düzenlendi.
-- Birden fazla sınıfa gönderilen duyurular için sınıf hedefleme ve alıcı anlık görüntüsü desteği geliştirildi.
 - Öğretmenlerin görüntülenme raporlarına yalnızca yetkili oldukları sınıflar kapsamında erişmesi sınırlandırıldı.
-- Kurum bilgisi eski kayıtlarda eksik olan bağlı veli hesaplarının da duyuru alıcılarına dahil edilmesi sağlandı.
-- Duyuru silindiğinde ilgili takip kayıtlarının temizlenmesi düzenlendi.
-- Görüntülenme raporunda çağıran kullanıcının Firebase Auth UID üzerinden çözülmesi ve yetkilendirme tanı kayıtları eklendi.
-- Yönetici duyuru detay penceresine hedef kitle, gönderen, tarih, acil duyuru bilgisi ve görüntülenme raporu eklendi.
-- Görüntülenme raporunda hedeflenen, görüntüleyen ve görüntülemeyen kişi sayıları ile alıcı bazlı durumların gösterilmesi sağlandı.
-- Veli duyuru tarih/saat gösteriminde saniye ve milisaniye biçimindeki zaman damgalarının doğru ayrıştırılması eklendi.
 
 ## 🏦 Resmî Belgeler ve Banka Ödeme Bilgileri
 
 - Yönetici ve superadmin abonelik ekranlarında ortak resmî belge ve ödeme bilgileri kartı eklendi.
 - Superadmin için belge türü ve adı düzenleme, PDF yükleme/değiştirme/silme ve banka hesap sahibi/IBAN bilgilerini yönetme alanları eklendi.
 - Kurum yöneticileri için belgeyi görüntüleme, PDF'yi açma/yazdırma ve IBAN'ı görüntüleyip kopyalama akışı eklendi.
-- Superadmin düzenleme kartının abonelik listesinin kaydırılabilir alanında yer alması sağlandı.
 - PDF yazdırma desteği eklendi.
-- IBAN biçimi, rakam ve kontrol basamağı doğrulaması geliştirildi; doğrulama algoritması mobil JavaScript çalışma ortamıyla uyumlu hâle getirildi.
-- Resmî ödeme bilgileri için Realtime Database erişim kuralları güncellendi.
 - Resmî PDF dosyaları için Firebase Storage erişim kuralları ve 10 MB dosya sınırı eklendi.
 
 ### Ortak veri konumları
