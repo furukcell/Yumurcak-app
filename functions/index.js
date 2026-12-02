@@ -16,6 +16,37 @@ function unique(values = []) {
   return Array.from(new Set(values.filter(Boolean).map(String)));
 }
 
+async function resolveUserByAuthUid(db, authUid) {
+  if (!authUid) return null;
+
+  const indexSnap = await db.ref(`authKullaniciIndex/${authUid}`).once('value');
+  const indexedId = String(indexSnap.val() || '').trim();
+
+  if (indexedId) {
+    const indexedSnap = await db.ref(`kullanicilar/${indexedId}`).once('value');
+    if (indexedSnap.exists()) {
+      const indexedUser = indexedSnap.val() || {};
+      if (!indexedUser.authUid || String(indexedUser.authUid) === String(authUid)) {
+        return { id: indexedId, user: indexedUser };
+      }
+    }
+  }
+
+  // Index eksik veya eskiyse gerçek Auth UID'si üzerinden kullanıcı kaydını bul.
+  const usersSnap = await db.ref('kullanicilar').once('value');
+  const users = usersSnap.val() || {};
+  const match = Object.entries(users).find(([, user]) =>
+    user && String(user.authUid || '') === String(authUid)
+  );
+
+  if (!match) return null;
+
+  const [userId, user] = match;
+  // Sonraki çağrılarda tarama yapılmaması için eksik/yanlış index'i düzelt.
+  await db.ref(`authKullaniciIndex/${authUid}`).set(userId);
+  return { id: userId, user };
+}
+
 function normalizeRole(role) {
   const value = String(role || '').trim().toLowerCase();
   if (!value) return '';
@@ -1039,12 +1070,12 @@ exports.markAnnouncementViewed = functions.region('europe-west1').https.onCall(a
   const announcementId = String(data && data.announcementId || '').trim();
   if (!announcementId) throw new functions.https.HttpsError('invalid-argument', 'Duyuru kimliği gerekli.');
   const db = admin.database();
-  const userIdSnap = await db.ref(`authKullaniciIndex/${context.auth.uid}`).once('value');
-  const userId = String(userIdSnap.val() || '');
-  if (!userId) throw new functions.https.HttpsError('permission-denied', 'Kullanıcı kaydı bulunamadı.');
-  const [userSnap, announcementSnap] = await Promise.all([db.ref(`kullanicilar/${userId}`).once('value'), db.ref(`duyurular/${announcementId}`).once('value')]);
-  if (!userSnap.exists() || !announcementSnap.exists()) throw new functions.https.HttpsError('not-found', 'Kullanıcı veya duyuru bulunamadı.');
-  const user = userSnap.val() || {};
+  const resolvedUser = await resolveUserByAuthUid(db, context.auth.uid);
+  const userId = resolvedUser && resolvedUser.id;
+  if (!resolvedUser) throw new functions.https.HttpsError('permission-denied', 'Oturum hesabınız uygulama kullanıcı kaydıyla eşleştirilemedi.');
+  const announcementSnap = await db.ref(`duyurular/${announcementId}`).once('value');
+  if (!announcementSnap.exists()) throw new functions.https.HttpsError('not-found', 'Duyuru bulunamadı.');
+  const user = resolvedUser.user || {};
   const announcement = announcementSnap.val() || {};
   if (announcement.aktif === false || String(user.kresId || '') !== String(announcement.kresId || '')) throw new functions.https.HttpsError('permission-denied', 'Bu duyuruya erişim yetkiniz yok.');
   const role = normalizeRole(user.rol);
@@ -1062,10 +1093,9 @@ exports.getAnnouncementReadStats = functions.region('europe-west1').https.onCall
   const announcementId = String(data && data.announcementId || '').trim();
   if (!announcementId) throw new functions.https.HttpsError('invalid-argument', 'Duyuru kimliği gerekli.');
   const db = admin.database();
-  const userIdSnap = await db.ref(`authKullaniciIndex/${context.auth.uid}`).once('value');
-  const callerId = String(userIdSnap.val() || '');
-  const callerSnap = callerId ? await db.ref(`kullanicilar/${callerId}`).once('value') : null;
-  const caller = callerSnap && callerSnap.exists() ? callerSnap.val() : null;
+  const resolvedCaller = await resolveUserByAuthUid(db, context.auth.uid);
+  const callerId = resolvedCaller && resolvedCaller.id;
+  const caller = resolvedCaller && resolvedCaller.user;
   const callerRole = caller ? normalizeRole(caller.rol) : '';
   if (!caller || !['yonetici', 'superadmin', 'ogretmen'].includes(callerRole)) throw new functions.https.HttpsError('permission-denied', 'Duyuru istatistiklerini görme yetkiniz yok.');
   const announcementSnap = await db.ref(`duyurular/${announcementId}`).once('value');
