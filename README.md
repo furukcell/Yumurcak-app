@@ -18,14 +18,14 @@ Yumurcak'ın temel ürün modülleri ve yönetim akışları geliştirilmiştir.
 Mobil uygulama ve temel modüller     ✅ Geliştirildi
 Yönetici / öğretmen / veli rolleri   ✅
 Web yönetim paneli                   ✅ Temel fazlar tamamlandı
-Android uygulaması                  ✅ Google Play'de yayında
+Android uygulaması                   ✅ Google Play'de yayında
 Gerçek kurumlarla başlangıç          🟢 DEVAM EDİYOR
 1. kurum deneyimi                    ⚠️ Kullanım durdu
 2. kurum kurulumu                    🟡 Tamamlanma aşamasında
 Kurum içi eğitim ve alışkanlık       🔄 Devam eden odak
 Geri bildirim ve iyileştirmeler      🔄 Sürekli
 Yeni kurum kazanımı                  🎯 Büyüme odağı
-Apple / iOS süreçleri               🟡 Ayrı takip ediliyor
+Apple / iOS süreçleri                ✅  Ayrı takip ediliyor
 ```
 
 İlk gerçek kurum uygulamayı denedi; ancak velilerin uygulamayı benimsemesi ve aktif kullanması tarafında yaşanan güçlükler nedeniyle kurum kullanımı bıraktı. Bu deneyim, ürünün yalnızca teknik olarak çalışmasının yeterli olmadığını; veli ve öğretmen adaptasyonu, kurum içi iletişim ve kurulum sonrası desteğin de kritik olduğunu gösterdi. İkinci kurumun kurulumu ise tamamlanma aşamasındadır.
