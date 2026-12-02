@@ -28,8 +28,10 @@ function targetRoleOf(item) {
   return item.targetRole || item.hedefRol || item.hedefTipi || 'all';
 }
 
-function classIdOf(item) {
-  return item.sinifId || item.classId || '';
+function classIdsOf(item) {
+  const raw = item.sinifIds || item.classIds || [];
+  const values = Array.isArray(raw) ? raw : (raw && typeof raw === 'object' ? Object.keys(raw).filter((key) => raw[key]) : []);
+  return [...new Set([...values, item.sinifId, item.classId].filter(Boolean).map(String))];
 }
 
 function titleOf(item) {
@@ -79,17 +81,17 @@ export default function TeacherAnnouncementsScreen() {
       .filter((item) => !kresId || !item.kresId || item.kresId === kresId)
       .filter((item) => {
         const targetRole = targetRoleOf(item);
-        const itemClassId = classIdOf(item);
-        if (item.olusturanRol === 'ogretmen' && itemClassId === currentClass.id) return true;
+        const itemClassIds = classIdsOf(item);
+        if (item.olusturanRol === 'ogretmen' && itemClassIds.includes(String(currentClass.id))) return true;
         if (targetRole === 'veli') return false;
         if (targetRole === 'ogretmen') return true;
-        if (targetRole === 'sinif') return itemClassId === currentClass.id;
-        return !itemClassId || itemClassId === currentClass.id;
+        if (targetRole === 'sinif') return itemClassIds.includes(String(currentClass.id));
+        return itemClassIds.length === 0 || itemClassIds.includes(String(currentClass.id));
       })
       .filter((item) => {
         if (filter === 'class') return targetRoleOf(item) === 'sinif' || item.olusturanRol === 'ogretmen';
         if (filter === 'school') return targetRoleOf(item) !== 'sinif' && item.olusturanRol !== 'ogretmen';
-        if (filter === 'mine') return item.olusturanRol === 'ogretmen' && classIdOf(item) === currentClass.id;
+        if (filter === 'mine') return item.olusturanRol === 'ogretmen' && classIdsOf(item).includes(String(currentClass.id));
         if (filter === 'important') return isImportant(item);
         return true;
       })
