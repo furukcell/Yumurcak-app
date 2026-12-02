@@ -322,8 +322,6 @@ export default function SuperAdminSubscriptionsScreen({ navigation }) {
         <Text style={styles.heroDesc}>Tüm kreşlerin abonelik durumu — Google Play ve Manuel/IBAN</Text>
       </View>
 
-      <OfficialDocumentsPaymentCard editable />
-
       <View style={styles.tabRow}>
         <TouchableOpacity
           style={[styles.tabButton, activeTab === TABS.REQUESTS && styles.tabButtonActive]}
@@ -373,6 +371,7 @@ export default function SuperAdminSubscriptionsScreen({ navigation }) {
           </View>
         ) : (
           <FlatList
+            ListHeaderComponent={<OfficialDocumentsPaymentCard editable />}
             data={[...pendingRequests, ...pastRequests]}
             keyExtractor={(item) => item.talepId}
             contentContainerStyle={styles.listContent}
@@ -393,6 +392,7 @@ export default function SuperAdminSubscriptionsScreen({ navigation }) {
         </View>
       ) : (
         <FlatList
+          ListHeaderComponent={<OfficialDocumentsPaymentCard editable />}
           data={activeTab === TABS.MANUAL && searchText.trim() ? filteredKresListForPicker : currentList}
           keyExtractor={(item) => item.kresId}
           contentContainerStyle={styles.listContent}
