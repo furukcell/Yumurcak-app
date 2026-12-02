@@ -182,6 +182,7 @@ export default function PaymentListScreen() {
   const [planModalId, setPlanModalId] = useState(null);
   const [planYeniTutar, setPlanYeniTutar] = useState('');
   const [planBusy, setPlanBusy] = useState(false);
+  const [deleteBusyId, setDeleteBusyId] = useState(null);
   const [tahsilatItem, setTahsilatItem] = useState(null);
   const [tahsilatTutar, setTahsilatTutar] = useState('');
   const [tahsilatTarih, setTahsilatTarih] = useState(todayKey());
@@ -472,13 +473,18 @@ export default function PaymentListScreen() {
     if (!plan || !plan.unpaid.length || planBusy) return;
     const amount = toNumber(planYeniTutar);
     if (!(amount > 0)) return Alert.alert(t('common.error'), t('admin.paymentList.planInvalidAmount'));
+    const invalidPartial = plan.unpaid.find((o) => o.tahsilatNumber > amount);
+    if (invalidPartial) {
+      return Alert.alert('Tutar çok düşük', 'Yeni taksit tutarı, o taksitten daha önce tahsil edilen tutardan az olamaz.');
+    }
     setPlanBusy(true);
     try {
       const updates = {};
       const now = Date.now();
       plan.unpaid.forEach((o) => {
-        updates[`${o.id}/tutar`] = amount;
-        updates[`${o.id}/amount`] = amount;
+        const safeAmount = Math.max(amount, o.tahsilatNumber);
+        updates[`${o.id}/tutar`] = safeAmount;
+        updates[`${o.id}/amount`] = safeAmount;
         updates[`${o.id}/updatedAt`] = now;
       });
       await update(ref(database, 'odemeler'), updates);
@@ -492,10 +498,13 @@ export default function PaymentListScreen() {
 
   function planIptalOnayla() {
     const plan = planModalId ? planMap[planModalId] : null;
-    if (!plan || !plan.unpaid.length || planBusy) return;
+    const cancellable = plan?.unpaid.filter((o) => o.tahsilatNumber <= 0) || [];
+    if (!plan || !cancellable.length || planBusy) {
+      return Alert.alert('İptal edilemiyor', 'Tahsilat yapılmamış taksit bulunamadı. Tahsilat bulunan kayıtlar korunur.');
+    }
     Alert.alert(
       t('admin.paymentList.planCancel'),
-      t('admin.paymentList.planCancelConfirm', { count: plan.unpaid.length }),
+      `${cancellable.length} tahsilatsız taksit silinecek. Tahsilat bulunan ${plan.unpaid.length - cancellable.length} kayıt korunacak. Devam edilsin mi?`,
       [
         { text: t('common.cancel'), style: 'cancel' },
         { text: t('common.delete'), style: 'destructive', onPress: planIptalEt },
@@ -509,13 +518,41 @@ export default function PaymentListScreen() {
     setPlanBusy(true);
     try {
       const updates = {};
-      plan.unpaid.forEach((o) => { updates[o.id] = null; });
+      plan.unpaid.filter((o) => o.tahsilatNumber <= 0).forEach((o) => { updates[o.id] = null; });
       await update(ref(database, 'odemeler'), updates);
       planKapat();
     } catch (e) {
       Alert.alert(t('common.error'), t('admin.paymentList.updateFailed'));
     } finally {
       setPlanBusy(false);
+    }
+  }
+
+  function odemeSilOnayla(item) {
+    if (!item?.id || deleteBusyId) return;
+    if (item.tahsilatNumber > 0) {
+      return Alert.alert('Kayıt korunuyor', 'Bu ödeme için tahsilat kaydı bulunduğundan silinemez. Önce tahsilat geçmişi ayrıca değerlendirilmelidir.');
+    }
+    Alert.alert(
+      'Aylık ödeme kaydını sil',
+      `${item.cocukAd} – ${item.donem} kaydı kalıcı olarak silinecek. Devam edilsin mi?`,
+      [
+        { text: t('common.cancel'), style: 'cancel' },
+        { text: t('common.delete'), style: 'destructive', onPress: () => odemeSil(item) },
+      ]
+    );
+  }
+
+  async function odemeSil(item) {
+    if (!item?.id || item.tahsilatNumber > 0 || deleteBusyId) return;
+    setDeleteBusyId(item.id);
+    try {
+      await update(ref(database, 'odemeler'), { [item.id]: null });
+      setSecili((prev) => { const next = { ...prev }; delete next[item.id]; return next; });
+    } catch (e) {
+      Alert.alert(t('common.error'), t('admin.paymentList.updateFailed'));
+    } finally {
+      setDeleteBusyId(null);
     }
   }
 
@@ -604,6 +641,9 @@ export default function PaymentListScreen() {
                 </TouchableOpacity>
               </>
             ) : null}
+            <TouchableOpacity style={[styles.deleteBtn, (item.tahsilatNumber > 0 || deleteBusyId === item.id) && { opacity: 0.4 }]} onPress={() => odemeSilOnayla(item)} disabled={item.tahsilatNumber > 0 || deleteBusyId === item.id} activeOpacity={0.85}>
+              <Text style={styles.deleteBtnText}>{deleteBusyId === item.id ? '...' : 'Sil'}</Text>
+            </TouchableOpacity>
           </View>
         ) : null}
       </View>
@@ -895,6 +935,8 @@ const styles = StyleSheet.create({
   gunYazi: { fontSize: 11, fontWeight: '900', marginTop: 3 },
   planBtn: { backgroundColor: '#FFF3DF', borderRadius: 13, paddingVertical: 11, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center' },
   planBtnText: { color: THEME.orange, fontSize: 13, fontWeight: '900' },
+  deleteBtn: { backgroundColor: '#FFE8EC', borderRadius: 13, paddingVertical: 11, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center' },
+  deleteBtnText: { color: THEME.red, fontSize: 12, fontWeight: '900' },
   monthRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, gap: 6, marginBottom: 10 },
   navBtn: { width: 36, height: 36, borderRadius: 12, backgroundColor: THEME.card, borderWidth: 1, borderColor: THEME.border, alignItems: 'center', justifyContent: 'center' },
   navBtnText: { color: THEME.primary, fontSize: 22, fontWeight: '900', marginTop: -2 },
