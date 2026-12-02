@@ -103,6 +103,8 @@ export default function PaymentFormScreen() {
   const [kaydediyor, setKaydediyor] = useState(false);
   const [planModu, setPlanModu] = useState(false);
   const [taksitSayisi, setTaksitSayisi] = useState('12');
+  const [planTanimTuru, setPlanTanimTuru] = useState('sure');
+  const [planBitisTarihi, setPlanBitisTarihi] = useState('');
   const [sonGun, setSonGun] = useState('10');
   const [planToastAdet, setPlanToastAdet] = useState(0);
 
@@ -186,8 +188,21 @@ export default function PaymentFormScreen() {
     const finalVeliIds = veliIds.length ? veliIds : (veliId ? [veliId] : []);
     // ---- Ödeme planı (taksit): tek seferde N aylık kayıt oluşturur ----
     if (!duzenleme && planModu) {
-      const adet = Math.floor(Number(onlyNumberText(taksitSayisi)));
-      if (!Number.isFinite(adet) || adet < 1 || adet > 12) return Alert.alert(t('admin.paymentForm.error'), t('admin.paymentForm.planInvalidCount'));
+      const adet = planTanimTuru === 'sure'
+        ? Math.floor(Number(onlyNumberText(taksitSayisi)))
+        : (() => {
+            const match = /^(\\d{4})-(\\d{2})$/.exec(String(planBitisTarihi || '').trim());
+            if (!match) return NaN;
+            const endYear = Number(match[1]);
+            const endMonth = Number(match[2]);
+            return ((endYear - finalYil) * 12) + (endMonth - finalAy) + 1;
+          })();
+      if (!Number.isInteger(adet) || adet < 1 || adet > 60) {
+        return Alert.alert(t('admin.paymentForm.error'), 'Ödeme planı 1 ile 60 ay arasında olmalı.');
+      }
+      if (planTanimTuru === 'bitis' && !/^(\\d{4})-(0[1-9]|1[0-2])$/.test(String(planBitisTarihi || '').trim())) {
+        return Alert.alert(t('admin.paymentForm.error'), 'Bitiş ayını YYYY-AA biçiminde girin.');
+      }
       const gun = Math.floor(Number(onlyNumberText(sonGun)));
       if (!Number.isFinite(gun) || gun < 1 || gun > 28) return Alert.alert(t('admin.paymentForm.error'), t('admin.paymentForm.planInvalidDay'));
 
@@ -225,6 +240,11 @@ export default function PaymentFormScreen() {
             planId,
             taksitNo: i + 1,
             taksitSayisi: adet,
+            planSuresiAy: adet,
+            planBaslangic: `${finalYil}-${pad2(finalAy)}`,
+            planBitisTarihi: planTanimTuru === 'bitis'
+              ? `${String(planBitisTarihi).trim()}-01`
+              : `${addMonths(finalAy, finalYil, adet - 1).yil}-${pad2(addMonths(finalAy, finalYil, adet - 1).ay)}`,
             createdAt: now,
             updatedAt: now,
           };
@@ -237,7 +257,7 @@ export default function PaymentFormScreen() {
           kresId,
           userIds: finalVeliIds,
           baslik: '💳 Ödeme planı oluşturuldu',
-          mesaj: `${childName(cocuk)} için ${adet} aylık, aylık ${formatMoney(finalTutar)} tutarında ödeme planı oluşturuldu.`,
+          mesaj: `${childName(cocuk)} için ${adet} aylık (${monthLabel(finalAy, finalYil, t)} – ${monthLabel(addMonths(finalAy, finalYil, adet - 1).ay, addMonths(finalAy, finalYil, adet - 1).yil, t)}), aylık ${formatMoney(finalTutar)} tutarında ödeme planı oluşturuldu.`,
           i18nKey: 'notification.payment.plan',
           i18nParams: { childName: childName(cocuk), count: adet, amount: formatMoney(finalTutar) },
           tip: 'odeme',
@@ -335,19 +355,16 @@ export default function PaymentFormScreen() {
 
   const seciliCocuk = cocuklar.find((c) => c.id === seciliCocukId) || {};
   const planAktif = planModu && !duzenleme;
-  const planAdet = Math.floor(Number(onlyNumberText(taksitSayisi)));
   const planTutar = Number(onlyNumberText(tutar));
-  const planOzet = planAktif && planAdet >= 1 && planAdet <= 12 && planTutar > 0
-    ? (() => {
-        const son = addMonths(ay, yil, planAdet - 1);
-        return t('admin.paymentForm.planSummary', {
-          count: planAdet,
-          amount: formatMoney(planTutar),
-          total: formatMoney(planTutar * planAdet),
-          first: monthLabel(ay, yil, t),
-          last: monthLabel(son.ay, son.yil, t),
-        });
-      })()
+  const planEndMatch = /^(\\d{4})-(0[1-9]|1[0-2])$/.exec(String(planBitisTarihi || '').trim());
+  const planAdet = planTanimTuru === 'sure'
+    ? Math.floor(Number(onlyNumberText(taksitSayisi)))
+    : planEndMatch
+      ? ((Number(planEndMatch[1]) - Number(yil)) * 12) + (Number(planEndMatch[2]) - clampMonth(ay)) + 1
+      : 0;
+  const planSonAy = planAdet >= 1 && planAdet <= 60 ? addMonths(ay, yil, planAdet - 1) : null;
+  const planOzet = planAktif && planAdet >= 1 && planAdet <= 60 && planTutar > 0
+    ? `${planAdet} aylık plan · ${monthLabel(ay, yil, t)} – ${monthLabel(planSonAy.ay, planSonAy.yil, t)} · Aylık ${formatMoney(planTutar)} · Toplam ${formatMoney(planTutar * planAdet)}`
     : '';
 
   if (loading) return <View style={s.center}><ActivityIndicator size="large" color="#6C3DEB" /><Text style={s.loadingText}>{t('admin.paymentForm.loading')}</Text></View>;
@@ -435,8 +452,35 @@ export default function PaymentFormScreen() {
 
           {planAktif && (
             <>
-              <Text style={s.etiket}>{t('admin.paymentForm.planCount')} *</Text>
-              <TextInput style={s.input} value={taksitSayisi} onChangeText={(v) => setTaksitSayisi(v.replace(/[^0-9]/g, ''))} keyboardType="numeric" maxLength={2} placeholder="12" />
+              <Text style={s.etiket}>Plan süresini nasıl belirleyelim?</Text>
+              <View style={s.secimGrubu}>
+                <TouchableOpacity style={[s.secimBtn, planTanimTuru === 'sure' && s.secimBtnAktif]} onPress={() => setPlanTanimTuru('sure')} activeOpacity={0.8}>
+                  <Text style={[s.secimBtnYazi, planTanimTuru === 'sure' && s.secimBtnYaziAktif]}>Ay sayısı</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={[s.secimBtn, planTanimTuru === 'bitis' && s.secimBtnAktif]} onPress={() => setPlanTanimTuru('bitis')} activeOpacity={0.8}>
+                  <Text style={[s.secimBtnYazi, planTanimTuru === 'bitis' && s.secimBtnYaziAktif]}>Bitiş ayı</Text>
+                </TouchableOpacity>
+              </View>
+              {planTanimTuru === 'sure' ? (
+                <>
+                  <Text style={s.etiket}>Taksit / ay sayısı (1–60) *</Text>
+                  <View style={s.secimGrubu}>
+                    {['3', '6', '9', '12', '18', '24'].map((count) => (
+                      <TouchableOpacity key={count} style={[s.secimBtn, taksitSayisi === count && s.secimBtnAktif]} onPress={() => setTaksitSayisi(count)} activeOpacity={0.8}>
+                        <Text style={[s.secimBtnYazi, taksitSayisi === count && s.secimBtnYaziAktif]}>{count} ay</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                  <Text style={s.etiket}>Özel ay sayısı</Text>
+                  <TextInput style={s.input} value={taksitSayisi} onChangeText={(v) => setTaksitSayisi(v.replace(/[^0-9]/g, '').slice(0, 2))} keyboardType="numeric" maxLength={2} placeholder="Örn. 15" />
+                </>
+              ) : (
+                <>
+                  <Text style={s.etiket}>Planın biteceği ay (YYYY-AA) *</Text>
+                  <TextInput style={s.input} value={planBitisTarihi} onChangeText={setPlanBitisTarihi} keyboardType="numeric" maxLength={7} placeholder="2027-06" />
+                  <Text style={s.helper}>Başlangıç ayı da plana dahil edilir.</Text>
+                </>
+              )}
 
               <Text style={s.etiket}>{t('admin.paymentForm.planDay')} *</Text>
               <TextInput style={s.input} value={sonGun} onChangeText={(v) => setSonGun(v.replace(/[^0-9]/g, ''))} keyboardType="numeric" maxLength={2} placeholder="10" />
