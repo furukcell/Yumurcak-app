@@ -10,7 +10,7 @@ function safeObject(value) {
 export function paymentNumber(value) {
   if (typeof value === 'number') return Number.isFinite(value) ? value : 0;
   const clean = String(value ?? '0')
-    .replace(/\\./g, '')
+    .replace(/\./g, '')
     .replace(',', '.')
     .replace(/[^0-9.-]/g, '');
   const parsed = Number(clean);
@@ -22,6 +22,8 @@ export function getPaymentAmount(payment = {}) {
 }
 
 export function getCollectedAmount(payment = {}) {
+  const amount = getPaymentAmount(payment);
+  const rawStatus = String(payment.durum ?? payment.status ?? '').toLowerCase().trim();
   const raw = payment.tahsilatlar ?? payment.collections;
   const entries = Array.isArray(raw)
     ? raw
@@ -34,12 +36,14 @@ export function getCollectedAmount(payment = {}) {
     ));
   }, 0);
 
-  // Bazı eski/harici kayıtlar yalnızca toplam alanını tutabilir.
+  // Eski kayıtlar tahsilat geçmişi tutmadan doğrudan "ödendi" olarak işaretlenmiş olabilir.
+  const legacyPaid = ['odendi', 'ödendi', 'paid', 'tamamlandi', 'tamamlandı'].includes(rawStatus);
   const storedTotal = paymentNumber(
     payment.tahsilatToplam ?? payment.collectedAmount ?? payment.paidAmount
   );
 
-  return Math.min(getPaymentAmount(payment), Math.max(collectionTotal, storedTotal, 0));
+  if (legacyPaid && collectionTotal <= 0 && storedTotal <= 0) return amount;
+  return Math.min(amount, Math.max(collectionTotal, storedTotal, 0));
 }
 
 export function getRemainingAmount(payment = {}) {
@@ -52,11 +56,9 @@ export function getPaymentStatus(payment = {}) {
   const collected = getCollectedAmount(payment);
   const remaining = getRemainingAmount(payment);
 
-  if (['odendi', 'ödendi', 'paid', 'tamamlandi', 'tamamlandı'].includes(rawStatus)) {
-    return 'odendi';
-  }
+  if (['odendi', 'ödendi', 'paid', 'tamamlandi', 'tamamlandı'].includes(rawStatus)) return 'odendi';
   if (amount > 0 && remaining <= 0 && collected > 0) return 'odendi';
-  if (collected > 0 && remaining > 0) return 'kismi';
   if (['gecikti', 'geçti', 'late', 'overdue'].includes(rawStatus)) return 'gecikti';
+  if (collected > 0 && remaining > 0) return 'kismi';
   return 'bekliyor';
 }
