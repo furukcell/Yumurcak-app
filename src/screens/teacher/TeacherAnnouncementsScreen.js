@@ -20,7 +20,6 @@ import { ref, push, update } from 'firebase/database';
 import { database } from '../../config/firebase';
 import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
-import { useAuth } from '../../context/AuthContext';
 import { markAnnouncementViewed } from '../../utils/announcementViews';
 import { THEME, useTeacherData, ScreenHeader, LoadingState, EmptyState, formatDate } from './teacherShared';
 import AppSuccessToast from '../../components/AppSuccessToast';
@@ -61,7 +60,6 @@ export default function TeacherAnnouncementsScreen() {
   const onHeaderLayout = useCallback((e) => setHeaderHeight(e.nativeEvent.layout.height), []);
   const navigation = useNavigation();
   const { loading, teacherId, kresId, currentClass, announcements } = useTeacherData();
-  const { kullanici } = useAuth();
 
   const [showForm, setShowForm] = useState(false);
   const [baslik, setBaslik] = useState('');
