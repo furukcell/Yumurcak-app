@@ -1153,3 +1153,79 @@ Bu adım **sadece kod/build tarafında** yapılır, Firebase'e yazmak tek başı
 4. Firebase Realtime Database'de ilgili kreşin `kresler/{kresId}/appIconKey` alanına `"{kresKey}"` yaz (bu adım kod gerektirmez, konsoldan elle yapılabilir).
 
 > Not: Yeni ücretli kreş eklendikçe küçük bir güncelleme build'i atmak gerekecek, ama ayrı store kaydı / ayrı bundle id gerekmiyor — tek app olarak devam ediyor.
+
+
+---
+
+# 🆕 2 Aralık 2026 — Mobil Uygulama Güncellemeleri
+
+Bu bölüm, 2 Aralık 2026 tarihinde mobil uygulamaya eklenen ve mevcut modülleri geliştiren özellikleri özetler. README'nin önceki bölümleri korunmuştur; bu bölüm yeni geliştirmeleri belgelemek için eklenmiştir.
+
+## 💳 Gelişmiş Ödeme ve Aidat Yönetimi
+
+- Ödeme hesaplamaları için ortak yardımcı fonksiyonlar eklendi; yönetici ödeme listesi ortak hesaplama sonuçlarını kullanır.
+- Eski sistemden gelen ödenmiş ödeme kayıtlarının hesaplamalarda korunması sağlandı.
+- Yönetici için aidat tarifesi ayar ekranı eklendi ve yönetici menüsüne bağlandı.
+- Ödeme ekranına aidat tarifesi girişi eklendi.
+- Mobil ödeme planları 60 aya kadar desteklenecek şekilde genişletildi.
+- Ödeme planlarında bitiş tarihi üzerinden plan oluşturma desteği eklendi.
+- Ödeme planı ay sonu ve tahsilat tarihi doğrulamaları düzenlendi.
+- Yönetici mobil ekranına kısmi ödeme tahsilat akışı eklendi.
+- Güvenli ödeme ve taksit planı yönetimi geliştirildi.
+- Velilerin kısmi ödemeleri ve tahsilat geçmişini görüntüleyebilmesi sağlandı.
+- Ödeme listesinde filtre etiketleri Türkçeleştirildi ve dar ekranlarda işlem butonlarının yerleşimi iyileştirildi.
+
+## 📣 Duyuru Detayları ve Görüntülenme Takibi
+
+- Veli duyurularında detay modalı eklendi.
+- Öğretmen duyurularında detay ve veli görüntülenme durumu modalı eklendi.
+- Veli ve öğretmen duyuruyu açtığında görüntülenme takibi yapılması sağlandı.
+- Duyuru görüntülenme takibi için güvenli Firebase Cloud Functions çağrıları ve istemci yardımcıları eklendi.
+- Duyuru alıcıları gönderim sırasında kayıt altına alınacak şekilde düzenlendi.
+- Birden fazla sınıfa gönderilen duyurular için sınıf hedefleme ve alıcı anlık görüntüsü desteği geliştirildi.
+- Öğretmenlerin görüntülenme raporlarına yalnızca yetkili oldukları sınıflar kapsamında erişmesi sınırlandırıldı.
+- Kurum bilgisi eski kayıtlarda eksik olan bağlı veli hesaplarının da duyuru alıcılarına dahil edilmesi sağlandı.
+- Duyuru silindiğinde ilgili takip kayıtlarının temizlenmesi düzenlendi.
+- Görüntülenme raporunda çağıran kullanıcının Firebase Auth UID üzerinden çözülmesi ve yetkilendirme tanı kayıtları eklendi.
+- Yönetici duyuru detay penceresine hedef kitle, gönderen, tarih, acil duyuru bilgisi ve görüntülenme raporu eklendi.
+- Görüntülenme raporunda hedeflenen, görüntüleyen ve görüntülemeyen kişi sayıları ile alıcı bazlı durumların gösterilmesi sağlandı.
+- Veli duyuru tarih/saat gösteriminde saniye ve milisaniye biçimindeki zaman damgalarının doğru ayrıştırılması eklendi.
+
+## 🏦 Resmî Belgeler ve Banka Ödeme Bilgileri
+
+- Yönetici ve superadmin abonelik ekranlarında ortak resmî belge ve ödeme bilgileri kartı eklendi.
+- Superadmin için belge türü ve adı düzenleme, PDF yükleme/değiştirme/silme ve banka hesap sahibi/IBAN bilgilerini yönetme alanları eklendi.
+- Kurum yöneticileri için belgeyi görüntüleme, PDF'yi açma/yazdırma ve IBAN'ı görüntüleyip kopyalama akışı eklendi.
+- Superadmin düzenleme kartının abonelik listesinin kaydırılabilir alanında yer alması sağlandı.
+- PDF yazdırma desteği eklendi.
+- IBAN biçimi, rakam ve kontrol basamağı doğrulaması geliştirildi; doğrulama algoritması mobil JavaScript çalışma ortamıyla uyumlu hâle getirildi.
+- Resmî ödeme bilgileri için Realtime Database erişim kuralları güncellendi.
+- Resmî PDF dosyaları için Firebase Storage erişim kuralları ve 10 MB dosya sınırı eklendi.
+
+### Ortak veri konumları
+
+```txt
+Realtime Database:
+platformAyarlar/resmiBelgelerOdeme
+
+Firebase Storage:
+resmiBelgelerOdeme/current.pdf
+```
+
+### Yetki modeli
+
+- Superadmin: resmî belge ve banka ödeme bilgilerini yönetir.
+- Kurum yöneticisi: yayınlanan belge ve ödeme bilgilerini görüntüler; PDF'yi açabilir/yazdırabilir ve IBAN'ı kopyalayabilir.
+- Belge ve ödeme bilgileri için Firebase Realtime Database ve Storage kuralları ayrıca uygulanır.
+
+## 🔧 Sunucu ve Yayınlama Notları
+
+Bu güncellemelerin tamamı yalnızca OTA ile devreye girmez:
+
+- Mobil JavaScript ve arayüz değişiklikleri, uyumlu runtime koşullarında OTA ile dağıtılabilir.
+- `functions/index.js` değişiklikleri için güncel Firebase Cloud Functions deploy edilmelidir.
+- `database.rules.json` değişiklikleri Firebase Realtime Database kurallarına ayrıca yayımlanmalıdır.
+- `firebase.storage.rules` değişiklikleri Firebase Storage kurallarına ayrıca yayımlanmalıdır.
+- `app.json` veya native yapılandırma değişiklikleri yeni build gerektirip gerektirmediği açısından ayrıca kontrol edilmelidir.
+
+> Not: Bu bölüm Git geçmişindeki kod değişikliklerini belgeler. İlgili Cloud Functions ve Firebase Rules değişikliklerinin canlı projeye deploy edildiği anlamına gelmez.
