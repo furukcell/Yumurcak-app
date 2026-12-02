@@ -44,7 +44,7 @@ function timeTextOf(item) {
 
 export default function ParentAnnouncementsScreen({ navigation }) {
   const { t } = useTranslation();
-  const { loading, selectedChild, kresId, sinifId, parentId, parentName } = useParentBase();
+  const { loading, selectedChild, kresId, sinifId } = useParentBase();
   
   const announcements = useNodeList('duyurular', kresId);
   const [filter, setFilter] = useState('all');
