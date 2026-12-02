@@ -507,29 +507,58 @@ gibi mekanik metinler yerine daha doğal ve bağlamlı bir veli iletişimi sağl
 
 ---
 
-# 💳 Abonelik Sistemi
+# 💳 Abonelik ve Ödeme Sistemi
 
-Yumurcak ticari SaaS modeliyle çalışacak şekilde tasarlanmıştır.
-
-Altyapı:
-
-* RevenueCat
-* Google Play Billing (aktif)
-* Apple In-App Purchase / StoreKit (kuruluyor — bkz. App Store bölümü)
-* YUMURCAK Pro entitlement
-* Google Play ürünleri
-* Offering / Package sistemi
+Yumurcak, kurumlara öğrenci sayısı üzerinden fiyatlandırılan abonelik modeliyle sunulur. Mevcut ticari uygulama, kurumun sisteme alınmasından itibaren **3 ay ücretsiz kullanım**, bu sürenin ardından ise **öğrenci başına aylık 35 TL** şeklindedir.
 
 ### Güncel fiyatlandırma
 
-| Paket       | Öğrenci |    Aylık |    Yıllık |
-| ----------- | ------: | -------: | --------: |
-| Başlangıç   |    0–30 | 1.000 TL | 10.000 TL |
-| Profesyonel |   31–50 | 1.500 TL | 15.000 TL |
-| Kurum       |  51–100 | 3.000 TL | 30.0000 TL |
-| Kurumsal    |    100+ |     Özel |      Özel |
+| Dönem | Ücret |
+|---|---:|
+| İlk 3 ay | Ücretsiz |
+| 4. aydan itibaren | Öğrenci başına aylık 35 TL |
 
-> Fiyatlar ve paket kapsamı kurumla yapılan güncel ticari anlaşmaya göre teyit edilmelidir. Bu tabloda yer alan tutarlar README'de kayıtlı fiyat bilgisidir; canlı satış teklifi yerine geçmez.
+**Hesaplama örnekleri**
+
+| Öğrenci sayısı | Aylık ücret |
+|---:|---:|
+| 25 | 875 TL |
+| 35 | 1.225 TL |
+| 50 | 1.750 TL |
+| 100 | 3.500 TL |
+
+Ücret, kurumun aktif öğrenci sayısı üzerinden hesaplanır. Kurumla yapılan anlaşmada esas alınacak öğrenci sayısı ve ücretsiz kullanım başlangıç tarihi ayrıca netleştirilir.
+
+### Mevcut tahsilat yöntemi
+
+Şu anda kurum ödemeleri **banka havalesi / EFT ile, kurum için tanımlanan IBAN üzerinden** alınmaktadır. Ödeme alındığında superadmin panelinden tahsilat manuel olarak onaylanır ve kurum aboneliği manuel yönetilir.
+
+### Teknik abonelik altyapısı
+
+* RevenueCat entegrasyonu projede bulunmaktadır.
+* Google Play Billing entegrasyonu teknik olarak aktiftir.
+* Google Play / RevenueCat üzerinden uygulama içi kendi kendine satın alma akışı şu anda kullanıcı arayüzünde gizlidir; kurumlar uygulama içinden satın alma yapmaz.
+* Abonelik yönetimi mevcut aşamada IBAN tahsilatı ve superadmin onayıyla yürütülür.
+* Apple In-App Purchase / StoreKit süreci, Android'deki mevcut IBAN tahsilat yönteminden ayrı olarak takip edilir.
+
+### Uygulama içi ödeme ekranının durumu
+
+Kurum yöneticisinin kendi aboneliğini uygulama içinden satın almasını sağlayan eski self-servis ödeme akışı silinmemiş, feature flag ile kapatılmıştır.
+
+**Ayar dosyası:** `src/config/featureFlags.js`
+
+```js
+export const SELF_SERVICE_PAYMENT_ENABLED = false;
+export const SUPPORT_WHATSAPP = '';
+export const SUPPORT_EMAIL = '';
+```
+
+| Durum | Uygulamadaki davranış |
+|---|---|
+| `false` (mevcut) | Yönetici abonelik durumunu ve kurum kullanım bilgilerini görür; uygulama içi satın alma akışı gösterilmez. |
+| `true` | Kodda bulunan eski self-servis ödeme ekranı yeniden görünür hâle gelir. Açmadan önce mağaza ürünleri, RevenueCat ve ödeme kuralları ayrıca doğrulanmalıdır. |
+
+> Önemli: RevenueCat ve Google Play Billing entegrasyonunun kodda bulunması, şu anda kurumların Google Play üzerinden ödeme yaptığı anlamına gelmez. Güncel tahsilat yöntemi IBAN'dır; ödeme onayı superadmin tarafından yönetilir.
 
 ---
 
@@ -677,7 +706,7 @@ React Native / Expo
 
 * RevenueCat
 * Google Play Billing
-* Apple In-App Purchase (kuruluyor)
+* Apple In-App Purchase (ayrı süreç; güncel durumu App Store bölümünden takip edilir)
 
 ### Documents
 
