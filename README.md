@@ -562,29 +562,6 @@ export const SUPPORT_EMAIL = '';
 
 ---
 
-# 🍎 App Store (iOS) Durumu
-
-Android uygulaması Google Play'de yayındadır. iOS uygulamasının yayın ve abonelik durumu App Store Connect üzerinden yönetilir. Bu README'de tamamlanmış Apple adımları için ayrıca bir yapılacaklar listesi tutulmaz; güncel yayın bilgisi gerektiğinde App Store Connect esas alınır.
-
----
-
----
-
-## 🔒 Yönetici Kendi Kendine Ödeme (Feature Flag)
-
-Kurum yöneticisinin uygulama içinden kendi aboneliğini alabilmesi (fiyatlar,
-aylık/yıllık paketler, Google Play / RevenueCat satın alma, restore,
-promosyon kodu, "1 ay ücretsiz başlat") **şu an kapalıdır.** Kod silinmedi,
-sadece gizlendi. Ödemeler IBAN ile alınır ve abonelik superadmin tarafından
-manuel tanımlanır (`kaynak: 'manuel_iban'`, "Ödeme Geldi" butonu).
-
-**Ayar dosyası:** `src/config/featureFlags.js`
-
-```js
-export const SELF_SERVICE_PAYMENT_ENABLED = false; // true yapınca eski ödeme ekranı geri gelir
-export const SUPPORT_WHATSAPP = '';                // örn. '905xxxxxxxxx' (boşsa buton çıkmaz)
-export const SUPPORT_EMAIL = '';                   // boşsa buton çıkmaz
-```
 
 | Durum | Yönetici ne görür |
 | ----- | ----------------- |
@@ -952,12 +929,9 @@ Amaç; kreşin günlük operasyonundan veli iletişimine, doküman üretiminden 
 🟢 Dil desteği
 🟢 Google Play yayını
 🟢 App Store (iOS) — review'da
-🟡 Apple abonelik altyapısı
 🟢 Temel ürün ve modüller
 🟢 Gerçek kurumlarla başlangıç
-⚠️ İlk kurum veli adaptasyonu nedeniyle kullanımı durdurdu
 🟡 İkinci kurum kurulumu tamamlanıyor
-🟡 Kurum ve veli onboarding süreci
 ```
 
 **Yumurcak artık fikir veya prototip aşamasında değildir.**
@@ -977,15 +951,7 @@ Yasal dokümanlar:
 
 `docs/` klasörü altında bulunmaktadır.
 
----
 
-## 👨‍💻 Geliştirici
-
-**FK Digital**
-
-Yumurcak Kreş, FK Digital tarafından geliştirilen bir ürünüdür.
-
----
 
 ## 🎨 Kreşe Özel Dinamik Uygulama İkonu
 
@@ -1086,14 +1052,11 @@ resmiBelgelerOdeme/current.pdf
 - Kurum yöneticisi: yayınlanan belge ve ödeme bilgilerini görüntüler; PDF'yi açabilir/yazdırabilir ve IBAN'ı kopyalayabilir.
 - Belge ve ödeme bilgileri için Firebase Realtime Database ve Storage kuralları ayrıca uygulanır.
 
-## 🔧 Sunucu ve Yayınlama Notları
 
-Bu güncellemelerin tamamı yalnızca OTA ile devreye girmez:
+## 👨‍💻 Geliştirici
 
-- Mobil JavaScript ve arayüz değişiklikleri, uyumlu runtime koşullarında OTA ile dağıtılabilir.
-- `functions/index.js` değişiklikleri için güncel Firebase Cloud Functions deploy edilmelidir.
-- `database.rules.json` değişiklikleri Firebase Realtime Database kurallarına ayrıca yayımlanmalıdır.
-- `firebase.storage.rules` değişiklikleri Firebase Storage kurallarına ayrıca yayımlanmalıdır.
-- `app.json` veya native yapılandırma değişiklikleri yeni build gerektirip gerektirmediği açısından ayrıca kontrol edilmelidir.
+**FK Digital**
 
-> Not: Bu bölüm Git geçmişindeki kod değişikliklerini belgeler. İlgili Cloud Functions ve Firebase Rules değişikliklerinin canlı projeye deploy edildiği anlamına gelmez.
+Yumurcak Kreş, FK Digital tarafından geliştirilen bir ürünüdür.
+
+---
