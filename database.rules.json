@@ -259,8 +259,10 @@
         ".write": "auth != null && (auth.uid === 'K966myrwH1arMN0Wfl5FXJhc4T03' || root.child('kullanicilar').child(root.child('authKullaniciIndex').child(auth.uid).val()).child('rol').val() !== '')"
       }
     },
-        "appErrorLogs": {
-      ".indexOn": ["createdAt"],
+    "appErrorLogs": {
+      ".indexOn": [
+        "createdAt"
+      ],
       "$logId": {
         ".write": "auth != null && (!data.exists() || data.child('status').val() === 'started')"
       }
@@ -515,6 +517,16 @@
       "$id": {
         ".write": "auth != null",
         ".validate": "newData.hasChildren(['kullaniciId','kresId','timestamp','action']) && newData.child('kullaniciId').isString() && newData.child('kresId').isString() && newData.child('action').isString()"
+      }
+    },
+    "duyuruGoruntulemeleri": {
+      "$announcementId": {
+        ".read": "auth != null && (auth.uid === 'K966myrwH1arMN0Wfl5FXJhc4T03' || (root.child('kullanicilar').child(root.child('authKullaniciIndex').child(auth.uid).val()).child('rol').val() === 'yonetici' && root.child('kullanicilar').child(root.child('authKullaniciIndex').child(auth.uid).val()).child('kresId').val() === root.child('duyurular').child($announcementId).child('kresId').val()))",
+        "$userId": {
+          ".read": "auth != null && (root.child('authKullaniciIndex').child(auth.uid).val() === $userId || auth.uid === $userId || auth.uid === 'K966myrwH1arMN0Wfl5FXJhc4T03' || (root.child('kullanicilar').child(root.child('authKullaniciIndex').child(auth.uid).val()).child('rol').val() === 'yonetici' && root.child('kullanicilar').child(root.child('authKullaniciIndex').child(auth.uid).val()).child('kresId').val() === root.child('duyurular').child($announcementId).child('kresId').val()))",
+          ".write": "auth != null && root.child('authKullaniciIndex').child(auth.uid).val() === $userId && (root.child('kullanicilar').child($userId).child('rol').val() === 'veli' || root.child('kullanicilar').child($userId).child('rol').val() === 'ogretmen') && root.child('kullanicilar').child($userId).child('kresId').val() === root.child('duyurular').child($announcementId).child('kresId').val() && newData.child('userId').val() === $userId && newData.child('kresId').val() === root.child('duyurular').child($announcementId).child('kresId').val()",
+          ".validate": "newData.hasChildren(['announcementId','kresId','userId','adSoyad','rol','gorulduAt']) && newData.child('announcementId').val() === $announcementId && (newData.child('rol').val() === 'veli' || newData.child('rol').val() === 'ogretmen')"
+        }
       }
     }
   }
