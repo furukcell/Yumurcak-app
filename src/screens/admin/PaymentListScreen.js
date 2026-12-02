@@ -738,7 +738,7 @@ export default function PaymentListScreen() {
           const active = filter === key;
           return (
             <TouchableOpacity key={key} style={[styles.filterChip, active && { backgroundColor: meta.color, borderColor: meta.color }]} onPress={() => setFilter(key)} activeOpacity={0.8}>
-              <Text style={[styles.filterText, active && styles.filterTextActive]} numberOfLines={1} adjustsFontSizeToFit>{t(meta.labelKey)}</Text>
+              <Text style={[styles.filterText, active && styles.filterTextActive]} numberOfLines={1} adjustsFontSizeToFit>{t(meta.labelKey, { defaultValue: key === 'kismi' ? 'Kısmi' : key === 'tum' ? 'Tümü' : key === 'bekliyor' ? 'Bekliyor' : key === 'gecikti' ? 'Geciken' : key === 'yaklasan' ? 'Yaklaşan' : 'Ödendi' })}</Text>
             </TouchableOpacity>
           );
         })}
@@ -904,10 +904,10 @@ const styles = StyleSheet.create({
   infoRight: { alignItems: 'flex-end', marginLeft: 10, maxWidth: 150 },
   tutar: { fontSize: 19, fontWeight: '900', color: THEME.text, marginTop: 3 },
   tarih: { fontSize: 12, color: THEME.text, fontWeight: '800', marginTop: 3 },
-  cardActions: { flexDirection: 'row', gap: 10, marginTop: 12 },
-  editBtn: { flex: 1, backgroundColor: THEME.primarySoft, borderRadius: 13, paddingVertical: 11, alignItems: 'center' },
+  cardActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
+  editBtn: { flexGrow: 1, flexBasis: '28%', minWidth: 88, backgroundColor: THEME.primarySoft, borderRadius: 13, paddingVertical: 11, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center' },
   editBtnText: { color: THEME.primary, fontSize: 13, fontWeight: '900' },
-  odendiBtn: { flex: 1, backgroundColor: THEME.green, borderRadius: 13, paddingVertical: 11, alignItems: 'center' },
+  odendiBtn: { flexGrow: 1, flexBasis: '28%', minWidth: 88, backgroundColor: THEME.green, borderRadius: 13, paddingVertical: 11, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center' },
   odendiBtnText: { color: '#fff', fontSize: 13, fontWeight: '900' },
   bos: { minHeight: 280, justifyContent: 'center', alignItems: 'center', padding: 34 },
   bosEmoji: { fontSize: 50, marginBottom: 12 },
@@ -922,7 +922,7 @@ const styles = StyleSheet.create({
   planLine: { marginTop: 10, color: THEME.primaryDark, backgroundColor: THEME.primarySoft, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6, fontSize: 11, fontWeight: '800', overflow: 'hidden' },
   collectionLine: { marginTop: 3, color: THEME.green, fontSize: 11, fontWeight: '800' },
   remainingLine: { marginTop: 2, color: THEME.orange, fontSize: 11, fontWeight: '800' },
-  collectionBtn: { flex: 1, backgroundColor: '#E8F0FF', borderRadius: 13, paddingVertical: 11, alignItems: 'center' },
+  collectionBtn: { flexGrow: 1, flexBasis: '28%', minWidth: 88, backgroundColor: '#E8F0FF', borderRadius: 13, paddingVertical: 11, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center' },
   collectionBtnText: { color: THEME.blue, fontSize: 12, fontWeight: '900' },
   collectionSummary: { backgroundColor: THEME.primarySoft, borderRadius: 12, padding: 12, marginTop: 12 },
   collectionSummaryText: { color: THEME.text, fontSize: 12, fontWeight: '800', marginVertical: 2 },
@@ -933,9 +933,9 @@ const styles = StyleSheet.create({
   methodChipTextActive: { color: '#FFFFFF' },
   collectionNote: { minHeight: 72, textAlignVertical: 'top' },
   gunYazi: { fontSize: 11, fontWeight: '900', marginTop: 3 },
-  planBtn: { backgroundColor: '#FFF3DF', borderRadius: 13, paddingVertical: 11, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center' },
+  planBtn: { flexGrow: 1, flexBasis: '28%', minWidth: 88, backgroundColor: '#FFF3DF', borderRadius: 13, paddingVertical: 11, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center' },
   planBtnText: { color: THEME.orange, fontSize: 13, fontWeight: '900' },
-  deleteBtn: { backgroundColor: '#FFE8EC', borderRadius: 13, paddingVertical: 11, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center' },
+  deleteBtn: { flexGrow: 1, flexBasis: '28%', minWidth: 88, backgroundColor: '#FFE8EC', borderRadius: 13, paddingVertical: 11, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center' },
   deleteBtnText: { color: THEME.red, fontSize: 12, fontWeight: '900' },
   monthRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, gap: 6, marginBottom: 10 },
   navBtn: { width: 36, height: 36, borderRadius: 12, backgroundColor: THEME.card, borderWidth: 1, borderColor: THEME.border, alignItems: 'center', justifyContent: 'center' },
