@@ -12,10 +12,10 @@ const STORAGE_PATH = 'resmiBelgelerOdeme/current.pdf';
 const MAX_BYTES = 10 * 1024 * 1024;
 const COLORS = { primary: '#6C3DEB', soft: '#EFE8FF', text: '#191A23', muted: '#707386', border: '#EEEAF8', green: '#20B45B', red: '#FF4D6D' };
 
-const normalizeIban = (value) => String(value || '').replace(/\\s+/g, '').toUpperCase();
+const normalizeIban = (value) => String(value || '').replace(/\s+/g, '').toUpperCase();
 const isValidTurkishIban = (value) => {
   const iban = normalizeIban(value);
-  if (!/^TR\\d{24}$/.test(iban)) return false;
+  if (!/^TR\d{24}$/.test(iban)) return false;
   const rearranged = iban.slice(4) + iban.slice(0, 4);
   const numeric = [...rearranged].map((char) => /[A-Z]/.test(char) ? String(char.charCodeAt(0) - 55) : char).join('');
   let remainder = 0;
