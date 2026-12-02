@@ -14,10 +14,12 @@ import {
   Alert,
   ActivityIndicator,
   Platform,
+  Modal,
 } from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { ref, push, update } from 'firebase/database';
-import { database } from '../../config/firebase';
+import { database, functions } from '../../config/firebase';
+import { httpsCallable } from 'firebase/functions';
 import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { markAnnouncementViewed } from '../../utils/announcementViews';
@@ -68,7 +70,9 @@ export default function TeacherAnnouncementsScreen() {
   const [icerik, setIcerik] = useState('');
   const [saving, setSaving] = useState(false);
   const [filter, setFilter] = useState('all');
-  const [expandedId, setExpandedId] = useState(null);
+  const [selectedAnnouncement, setSelectedAnnouncement] = useState(null);
+  const [readStats, setReadStats] = useState(null);
+  const [readStatsLoading, setReadStatsLoading] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [successToast, setSuccessToast] = useState(false);
   const [successMessage, setSuccessMessage] = useState(t('teacher.announcements.publishedSuccess'));
@@ -104,14 +108,24 @@ export default function TeacherAnnouncementsScreen() {
     return { total: visible.length, classCount, schoolCount };
   }, [visible]);
 
-  const toggleAnnouncement = (item, expanded) => {
-    if (expanded) {
-      markAnnouncementViewed(item.id).catch((error) => {
-        console.warn('Duyuru görüntülenme kaydı oluşturulamadı:', error?.message || error);
-      });
-      setExpandedId(item.id);
-    } else {
-      setExpandedId(null);
+  const openAnnouncement = (item) => {
+    markAnnouncementViewed(item.id).catch((error) => console.warn('Duyuru görüntülenme kaydı oluşturulamadı:', error?.message || error));
+    setSelectedAnnouncement(item);
+    setReadStats(null);
+  };
+
+  const loadParentReadStats = async (item) => {
+    setReadStatsLoading(true);
+    setReadStats(null);
+    try {
+      const callable = httpsCallable(functions, 'getAnnouncementReadStats');
+      const response = await callable({ announcementId: item.id });
+      const data = response.data || {};
+      setReadStats({ ...data, recipients: (data.recipients || []).filter((person) => person.rol === 'veli') });
+    } catch (error) {
+      Alert.alert('Görüntülenme bilgisi alınamadı', error?.message || 'Bu duyuru için görüntülenme bilgisi alınamadı.');
+    } finally {
+      setReadStatsLoading(false);
     }
   };
 
@@ -279,7 +293,6 @@ export default function TeacherAnnouncementsScreen() {
           visible.map((item) => {
             const role = targetRoleOf(item);
             const isClass = role === 'sinif' || item.olusturanRol === 'ogretmen';
-            const expanded = expandedId === item.id;
             const canEdit = item.olusturanRol === 'ogretmen';
             const dateText = item.tarih ? formatDate(item.tarih) : formatDate(item.createdAt || item.updatedAt || '');
             const timeText = timeTextOf(item);
@@ -294,7 +307,7 @@ export default function TeacherAnnouncementsScreen() {
                   </View>
                 </View>
                 <Text style={styles.title}>{titleOf(item)}</Text>
-                <Text style={styles.body} numberOfLines={expanded ? 0 : 2}>{textOf(item)}</Text>
+                <Text style={styles.body} numberOfLines={2}>{textOf(item)}</Text>
                 <View style={styles.bottomRow}>
                   <View style={[styles.dateIconBox, isClass ? styles.classDateIcon : styles.schoolDateIcon]}><Text style={styles.dateIcon}>📅</Text></View>
                   <View style={{ flex: 1 }}>
@@ -302,8 +315,8 @@ export default function TeacherAnnouncementsScreen() {
                     {timeText ? <Text style={styles.timeText}>{timeText}</Text> : null}
                     {item.senderName ? <Text style={styles.timeText}>{item.senderName}</Text> : null}
                   </View>
-                  <TouchableOpacity style={styles.actionButtonSoft} onPress={() => toggleAnnouncement(item, !expanded)} activeOpacity={0.85}>
-                    <Text style={styles.actionButtonSoftText}>{expanded ? t('teacher.announcements.closeButton') : t('teacher.announcements.viewButton')}</Text>
+                  <TouchableOpacity style={styles.actionButtonSoft} onPress={() => openAnnouncement(item)} activeOpacity={0.85}>
+                    <Text style={styles.actionButtonSoftText}>Detay</Text>
                   </TouchableOpacity>
                   <TouchableOpacity style={[styles.editButton, !canEdit && styles.disabledAction]} onPress={() => openEditForm(item)} activeOpacity={0.85}>
                     <Text style={styles.editButtonText}>{t('teacher.announcements.editButton')}</Text>
@@ -318,6 +331,38 @@ export default function TeacherAnnouncementsScreen() {
         )}
       </ScrollView>
      </KeyboardAvoidingView>
+      <Modal visible={!!selectedAnnouncement} transparent animationType="slide" onRequestClose={() => { setSelectedAnnouncement(null); setReadStats(null); }}>
+        <View style={styles.modalBackdrop}>
+          <View style={styles.modalSheet}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalEyebrow}>DUYURU DETAYI</Text>
+              <TouchableOpacity style={styles.modalClose} onPress={() => { setSelectedAnnouncement(null); setReadStats(null); }}><Text style={styles.modalCloseText}>✕</Text></TouchableOpacity>
+            </View>
+            {selectedAnnouncement ? <ScrollView showsVerticalScrollIndicator={false}>
+              <Text style={styles.modalTitle}>{titleOf(selectedAnnouncement)}</Text>
+              <Text style={styles.modalBody}>{textOf(selectedAnnouncement)}</Text>
+              <View style={styles.modalDivider} />
+              <Text style={styles.modalMeta}>🏫 {getBadgeText(selectedAnnouncement)}</Text>
+              <Text style={styles.modalMeta}>📅 {formatDate(selectedAnnouncement.tarih || selectedAnnouncement.createdAt || selectedAnnouncement.updatedAt || '')} {timeTextOf(selectedAnnouncement)}</Text>
+              {selectedAnnouncement.senderName ? <Text style={styles.modalMeta}>👤 {selectedAnnouncement.senderName}</Text> : null}
+              <TouchableOpacity style={styles.readStatsButton} onPress={() => loadParentReadStats(selectedAnnouncement)} disabled={readStatsLoading}>
+                {readStatsLoading ? <ActivityIndicator color="#FFF" /> : <Text style={styles.readStatsButtonText}>Velilerin görüntüleme durumunu gör</Text>}
+              </TouchableOpacity>
+              {readStats ? <View style={styles.readStatsCard}>
+                <View style={styles.readStatsSummary}>
+                  <View style={styles.readStat}><Text style={styles.readStatValue}>{readStats.hedeflenen}</Text><Text style={styles.readStatLabel}>Hedef veli</Text></View>
+                  <View style={styles.readStat}><Text style={[styles.readStatValue,{color:'#159957'}]}>{readStats.goruntulenen}</Text><Text style={styles.readStatLabel}>Gördü</Text></View>
+                  <View style={styles.readStat}><Text style={[styles.readStatValue,{color:'#D97706'}]}>{readStats.goruntulenmeyen}</Text><Text style={styles.readStatLabel}>Görmedi</Text></View>
+                </View>
+                {readStats.recipients.map((person) => <View key={person.userId} style={styles.recipientRow}>
+                  <View style={{flex:1}}><Text style={styles.recipientName}>{person.adSoyad}</Text>{person.sinif ? <Text style={styles.recipientClass}>{person.sinif}</Text> : null}</View>
+                  <View style={{alignItems:'flex-end'}}><Text style={[styles.recipientStatus,{color:person.goruldu?'#159957':'#D97706'}]}>{person.goruldu?'Görüntüledi':'Görüntülemedi'}</Text>{person.gorulduAt ? <Text style={styles.recipientDate}>{new Date(person.gorulduAt).toLocaleString('tr-TR')}</Text> : null}</View>
+                </View>)}
+              </View> : null}
+            </ScrollView> : null}
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -331,6 +376,28 @@ function StatBox({ value, label, icon }) {
 }
 
 const styles = StyleSheet.create({
+  modalBackdrop: { flex: 1, backgroundColor: 'rgba(12,18,35,0.55)', justifyContent: 'flex-end' },
+  modalSheet: { maxHeight: '88%', backgroundColor: '#FFFFFF', borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 22, paddingBottom: 30 },
+  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
+  modalEyebrow: { color: THEME.primary, fontWeight: '900', fontSize: 12, letterSpacing: 1 },
+  modalClose: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#F1F4F8', alignItems: 'center', justifyContent: 'center' },
+  modalCloseText: { color: '#526071', fontWeight: '900', fontSize: 17 },
+  modalTitle: { color: THEME.text, fontWeight: '900', fontSize: 23, marginBottom: 14 },
+  modalBody: { color: THEME.text, fontSize: 16, lineHeight: 25 },
+  modalDivider: { height: 1, backgroundColor: '#E8EDF3', marginVertical: 18 },
+  modalMeta: { color: THEME.muted, fontSize: 13, fontWeight: '700', marginBottom: 8 },
+  readStatsButton: { backgroundColor: THEME.primary, borderRadius: 15, padding: 14, alignItems: 'center', marginTop: 12, marginBottom: 12 },
+  readStatsButtonText: { color: '#FFF', fontWeight: '900', fontSize: 13 },
+  readStatsCard: { backgroundColor: '#F8FAFC', borderRadius: 18, padding: 12, marginBottom: 12, borderWidth: 1, borderColor: THEME.border },
+  readStatsSummary: { flexDirection: 'row', gap: 8, marginBottom: 10 },
+  readStat: { flex: 1, backgroundColor: '#FFF', borderRadius: 12, padding: 10, alignItems: 'center' },
+  readStatValue: { color: THEME.primary, fontWeight: '900', fontSize: 20 },
+  readStatLabel: { color: THEME.muted, fontWeight: '800', fontSize: 10, marginTop: 3 },
+  recipientRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 11, borderTopWidth: 1, borderTopColor: '#E8EDF3', gap: 8 },
+  recipientName: { color: THEME.text, fontWeight: '900', fontSize: 13 },
+  recipientClass: { color: THEME.muted, fontSize: 11, marginTop: 3 },
+  recipientStatus: { fontWeight: '900', fontSize: 11 },
+  recipientDate: { color: THEME.muted, fontSize: 10, marginTop: 3 },
   safeArea: { flex: 1, backgroundColor: THEME.bg },
   content: { padding: 16, paddingBottom: 32 },
   filterRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 14 },
