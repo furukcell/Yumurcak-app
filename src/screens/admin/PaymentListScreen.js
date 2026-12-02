@@ -555,9 +555,14 @@ export default function PaymentListScreen() {
           <Text style={styles.headerTitle}>{t('admin.paymentList.title')}</Text>
           <Text style={styles.headerSub}>{t('admin.paymentList.subtitle')}</Text>
         </View>
-        <TouchableOpacity style={styles.headerAddBtn} onPress={() => navigation.navigate('PaymentForm')} activeOpacity={0.85}>
-          <Text style={styles.headerAddText}>{t('admin.paymentList.add')}</Text>
-        </TouchableOpacity>
+        <View style={styles.headerActions}>
+          <TouchableOpacity style={styles.headerAddBtn} onPress={() => navigation.navigate('PaymentForm')} activeOpacity={0.85}>
+            <Text style={styles.headerAddText}>{t('admin.paymentList.add')}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.headerFeeBtn} onPress={() => navigation.navigate('AdminFeeSettings')} activeOpacity={0.85}>
+            <Text style={styles.headerFeeText}>Ücret tarifesi</Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       <View style={styles.monthRow}>
@@ -721,8 +726,11 @@ const styles = StyleSheet.create({
   headerCard: { margin: 16, marginBottom: 10, backgroundColor: THEME.primary, borderRadius: 24, padding: 18, flexDirection: 'row', alignItems: 'center', shadowColor: THEME.primary, shadowOpacity: 0.18, shadowRadius: 14, elevation: 5 },
   headerTitle: { color: '#FFFFFF', fontSize: 23, fontWeight: '900' },
   headerSub: { color: 'rgba(255,255,255,0.82)', fontSize: 12, fontWeight: '700', marginTop: 4 },
-  headerAddBtn: { backgroundColor: '#FFFFFF', borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10, marginLeft: 10 },
-  headerAddText: { color: THEME.primary, fontWeight: '900', fontSize: 13 },
+  headerActions: { alignItems: 'stretch', marginLeft: 10, gap: 7 },
+  headerAddBtn: { backgroundColor: '#FFFFFF', borderRadius: 14, paddingHorizontal: 12, paddingVertical: 10, alignItems: 'center' },
+  headerAddText: { color: THEME.primary, fontWeight: '900', fontSize: 12 },
+  headerFeeBtn: { backgroundColor: 'rgba(255,255,255,0.18)', borderRadius: 12, paddingHorizontal: 10, paddingVertical: 8, alignItems: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.38)' },
+  headerFeeText: { color: '#FFFFFF', fontWeight: '900', fontSize: 11 },
   summaryGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', paddingHorizontal: 16, marginBottom: 2 },
   summaryBox: { width: '48%', backgroundColor: THEME.card, borderRadius: 18, padding: 14, marginBottom: 10, borderWidth: 1, borderColor: THEME.border },
   summaryTitle: { color: THEME.muted, fontSize: 11, fontWeight: '800' },
