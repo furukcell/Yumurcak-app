@@ -24,6 +24,7 @@ import { database } from '../../config/firebase';
 import { useNavigation } from '@react-navigation/native';
 import { useAuth } from '../../context/AuthContext';
 import { formatDisplayMonth } from '../../utils/dateFormat';
+import { getPaymentAmount, getCollectedAmount, getRemainingAmount, getPaymentStatus } from '../../utils/paymentHelpers';
 
 // Önümüzdeki kaç gün içinde son ödeme tarihi olanlar "yaklaşan" sayılır
 const UPCOMING_DAYS = 7;
@@ -104,6 +105,9 @@ function monthTitle(key) {
 }
 
 function normalizeDurum(item = {}) {
+  const paymentStatus = getPaymentStatus(item);
+  if (paymentStatus === 'odendi') return 'odendi';
+  if (paymentStatus === 'kismi') return 'bekliyor';
   const v = String(item.durum || item.status || '').toLowerCase().trim();
   if (['odendi', 'ödendi', 'paid', 'tamamlandi', 'tamamlandı'].includes(v)) return 'odendi';
   if (['gecikti', 'geçti', 'late', 'overdue'].includes(v)) return 'gecikti';
@@ -203,7 +207,9 @@ export default function PaymentListScreen() {
             sinifId: cocuk.sinifId || o.sinifId || '',
             donem: getDonem(o),
             monthKey: getMonthKey(o),
-            tutarNumber: toNumber(o.tutar || o.amount),
+            tutarNumber: getPaymentAmount(o),
+            tahsilatNumber: getCollectedAmount(o),
+            kalanTutarNumber: getRemainingAmount(o),
             kalanGun: durum === 'odendi' ? null : daysUntil(o.sonOdemeTarihi || o.dueDate),
           };
         })
@@ -271,7 +277,7 @@ export default function PaymentListScreen() {
       if (o.durum === 'odendi') p.paid += 1;
       else {
         p.left += 1;
-        p.leftAmount += o.tutarNumber;
+        p.leftAmount += o.kalanTutarNumber;
         p.unpaid.push(o);
       }
     });
@@ -282,6 +288,8 @@ export default function PaymentListScreen() {
   const stats = useMemo(() => {
     const ayKaydi = seciliAy === 'all' ? odemeler : odemeler.filter((o) => o.monthKey === seciliAy);
     const sum = (arr) => arr.reduce((total, o) => total + o.tutarNumber, 0);
+    const tahsilToplami = ayKaydi.reduce((total, o) => total + o.tahsilatNumber, 0);
+    const kalanToplami = ayKaydi.reduce((total, o) => total + o.kalanTutarNumber, 0);
     const odenenler = ayKaydi.filter((o) => o.durum === 'odendi');
     const kalanlar = ayKaydi.filter((o) => o.durum !== 'odendi');
     const geciken = odemeler.filter((o) => o.durum === 'gecikti');
@@ -289,14 +297,14 @@ export default function PaymentListScreen() {
       .filter((o) => o.durum === 'bekliyor' && o.kalanGun !== null && o.kalanGun >= 0 && o.kalanGun <= UPCOMING_DAYS)
       .sort((a, b) => a.kalanGun - b.kalanGun);
     const beklenen = sum(ayKaydi);
-    const tahsil = sum(odenenler);
+    const tahsil = tahsilToplami;
     return {
       ayKaydi,
       geciken,
       yaklasan,
       beklenen,
       tahsil,
-      kalan: sum(kalanlar),
+      kalan: kalanToplami,
       adet: ayKaydi.length,
       odenenAdet: odenenler.length,
       kalanAdet: kalanlar.length,
