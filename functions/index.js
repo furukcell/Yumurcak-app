@@ -1013,6 +1013,26 @@ async function getAnnouncementAudience(db, announcementId, announcement) {
   return getAnnouncementRecipients(announcementId, announcement, usersSnap.val() || {}, childrenSnap.val() || {}, classesSnap.val() || {});
 }
 
+async function getOrCreateAnnouncementAudience(db, announcementId, announcement) {
+  const targetRef = db.ref(`duyuruHedefleri/${announcementId}`);
+  const existingSnap = await targetRef.child('users').once('value');
+  if (existingSnap.exists()) return Object.values(existingSnap.val() || {});
+
+  const audience = await getAnnouncementAudience(db, announcementId, announcement);
+  const updates = {
+    [`duyuruHedefleri/${announcementId}/meta`]: {
+      kresId: String(announcement.kresId || ''),
+      hedeflenen: audience.length,
+      createdAt: Number(announcement.createdAt || Date.now()),
+    },
+  };
+  audience.forEach((person) => {
+    updates[`duyuruHedefleri/${announcementId}/users/${person.userId}`] = person;
+  });
+  await db.ref().update(updates);
+  return audience;
+}
+
 exports.markAnnouncementViewed = functions.region('europe-west1').https.onCall(async (data, context) => {
   if (!context.auth) throw new functions.https.HttpsError('unauthenticated', 'Giriş yapmalısınız.');
   const announcementId = String(data && data.announcementId || '').trim();
@@ -1028,7 +1048,7 @@ exports.markAnnouncementViewed = functions.region('europe-west1').https.onCall(a
   if (announcement.aktif === false || String(user.kresId || '') !== String(announcement.kresId || '')) throw new functions.https.HttpsError('permission-denied', 'Bu duyuruya erişim yetkiniz yok.');
   const role = normalizeRole(user.rol);
   if (!['veli', 'ogretmen'].includes(role)) throw new functions.https.HttpsError('permission-denied', 'Bu işlem yalnızca veli ve öğretmen hesapları içindir.');
-  const audience = await getAnnouncementAudience(db, announcementId, announcement);
+  const audience = await getOrCreateAnnouncementAudience(db, announcementId, announcement);
   const recipient = audience.find((item) => item.userId === userId);
   if (!recipient) throw new functions.https.HttpsError('permission-denied', 'Bu duyuru hedef kitlenizde değil.');
   const viewRef = db.ref(`duyuruGoruntulemeleri/${announcementId}/${userId}`);
@@ -1051,7 +1071,7 @@ exports.getAnnouncementReadStats = functions.region('europe-west1').https.onCall
   const announcement = announcementSnap.val() || {};
   const kresId = String(announcement.kresId || '');
   if (normalizeRole(caller.rol) !== 'superadmin' && String(caller.kresId || '') !== kresId) throw new functions.https.HttpsError('permission-denied', 'Bu kurumun duyurusuna erişim yetkiniz yok.');
-  const [audience, viewsSnap] = await Promise.all([getAnnouncementAudience(db, announcementId, announcement), db.ref(`duyuruGoruntulemeleri/${announcementId}`).once('value')]);
+  const [audience, viewsSnap] = await Promise.all([getOrCreateAnnouncementAudience(db, announcementId, announcement), db.ref(`duyuruGoruntulemeleri/${announcementId}`).once('value')]);
   const views = viewsSnap.val() || {};
   const recipients = audience.map((person) => ({ ...person, gorulduAt: views[person.userId] && views[person.userId].gorulduAt ? Number(views[person.userId].gorulduAt) : null, goruldu: !!(views[person.userId] && views[person.userId].gorulduAt) }))
     .sort((a, b) => Number(!!b.goruldu) - Number(!!a.goruldu) || a.adSoyad.localeCompare(b.adSoyad, 'tr'));
@@ -1070,27 +1090,36 @@ exports.createNotificationOnAnnouncementCreate = functions
     const body = announcement.icerik || announcement.message || '';
     if (!body) return null;
 
-    const sinifIds = unique([...arr(announcement.sinifIds), announcement.sinifId]);
-    let hedefUserIds;
-    if (sinifIds.length) {
-      hedefUserIds = await getParentIdsForSiniflar(sinifIds, announcement.kresId);
-      if (!hedefUserIds.length) return null;
+    const audience = await getOrCreateAnnouncementAudience(admin.database(), announcementId, announcement);
+    const parentIds = audience.filter((person) => person.rol === 'veli').map((person) => person.userId);
+    if (parentIds.length) {
+      await createNotificationRecord({
+        kresId: announcement.kresId || '',
+        hedefUserIds: parentIds,
+        baslik: `📢 ${title}`,
+        mesaj: body,
+        tip: 'duyuru',
+        routeName: 'ParentAnnouncements',
+        routeParams: { announcementId },
+        source: 'duyurular',
+        sourceId: announcementId,
+        createdBy: announcement.olusturanId || 'cloud-function',
+      });
     }
 
-    await createNotificationRecord({
-      kresId: announcement.kresId || '',
-      hedefUserIds,
-      hedefRol: hedefUserIds ? undefined : 'veli',
-      baslik: `📢 ${title}`,
-      mesaj: body,
-      tip: 'duyuru',
-      routeName: 'ParentAnnouncements',
-      routeParams: { announcementId },
-      source: 'duyurular',
-      sourceId: announcementId,
-      createdBy: announcement.olusturanId || 'cloud-function',
-    });
+    return null;
+  });
 
+exports.cleanupAnnouncementTrackingOnDelete = functions
+  .region('europe-west1')
+  .database
+  .ref('/duyurular/{announcementId}')
+  .onDelete(async (snapshot, context) => {
+    const announcementId = context.params.announcementId;
+    await admin.database().ref().update({
+      [`duyuruHedefleri/${announcementId}`]: null,
+      [`duyuruGoruntulemeleri/${announcementId}`]: null,
+    });
     return null;
   });
 
