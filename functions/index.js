@@ -1097,7 +1097,22 @@ exports.getAnnouncementReadStats = functions.region('europe-west1').https.onCall
   const callerId = resolvedCaller && resolvedCaller.id;
   const caller = resolvedCaller && resolvedCaller.user;
   const callerRole = caller ? normalizeRole(caller.rol) : '';
-  if (!caller || !['yonetici', 'superadmin', 'ogretmen'].includes(callerRole)) throw new functions.https.HttpsError('permission-denied', 'Duyuru istatistiklerini görme yetkiniz yok.');
+  if (!caller) {
+    console.error('[getAnnouncementReadStats] Kullanıcı eşleşmedi', {
+      authUid: context.auth.uid,
+      resolvedCallerId: callerId || null,
+    });
+    throw new functions.https.HttpsError('permission-denied', 'Oturum hesabınız kullanıcı kaydıyla eşleşmedi. Lütfen tekrar giriş yapın.');
+  }
+  if (!['yonetici', 'superadmin', 'ogretmen'].includes(callerRole)) {
+    console.error('[getAnnouncementReadStats] Rol yetkisiz', {
+      authUid: context.auth.uid,
+      resolvedCallerId: callerId || null,
+      role: caller.rol || null,
+      normalizedRole: callerRole,
+    });
+    throw new functions.https.HttpsError('permission-denied', 'Hesap rolünüz duyuru istatistiklerini görüntüleme yetkisine sahip değil.');
+  }
   const announcementSnap = await db.ref(`duyurular/${announcementId}`).once('value');
   if (!announcementSnap.exists()) throw new functions.https.HttpsError('not-found', 'Duyuru bulunamadı.');
   const announcement = announcementSnap.val() || {};
