@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { ScreenShell, useNodeList, useParentBase, LoadingScreen, EmptyState, includesId, pad2 } from './parentShared';
 import { useAppTheme } from '../../theme/ThemeProvider';
 import { formatDisplayDate } from '../../utils/dateFormat';
+import { getPaymentAmount, getCollectedAmount, getRemainingAmount, getPaymentStatus } from '../../utils/paymentHelpers';
 
 const MONTH_KEYS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
@@ -22,6 +23,7 @@ function getStatusMeta(statusKey, t) {
     bekliyor: { label: t('parent.payments.statusWaiting'), icon: '⏳', color: '#FF9F1C', bg: '#FFF3DF' },
     gecikti: { label: t('parent.payments.statusOverdue'), icon: '❗', color: '#FF4D6D', bg: '#FFE8EC' },
     kayitYok: { label: t('parent.payments.statusNoRecord'), icon: '—', color: '#707386', bg: '#F1F2F6' },
+    kismi: { label: 'Kısmi ödendi', icon: '🟠', color: '#D98200', bg: '#FFF3DF' },
   };
   return META[statusKey] || META.bekliyor;
 }
@@ -50,7 +52,14 @@ export default function ParentPaymentsScreen({ navigation }) {
         return sameChild || directParent || paymentParentArray;
       })
       .filter((item) => !kresId || !item.kresId || item.kresId === kresId || item.kurumId === kresId)
-      .map((item) => ({ ...item, durum: normalizeStatus(item), monthKey: getPaymentMonthKey(item) }))
+      .map((item) => ({
+        ...item,
+        durum: normalizeStatus(item),
+        monthKey: getPaymentMonthKey(item),
+        tutarNumber: getPaymentAmount(item),
+        tahsilatNumber: getCollectedAmount(item),
+        kalanTutarNumber: getRemainingAmount(item),
+      }))
       .sort((a, b) => getSortValue(b) - getSortValue(a));
   }, [payments, childIds, parentId, kresId]);
 
@@ -75,13 +84,14 @@ export default function ParentPaymentsScreen({ navigation }) {
   const stats = useMemo(() => {
     const son12Records = monthlyRows.map((row) => row.record).filter(Boolean);
     return {
-      totalAmount: son12Records.reduce((sum, item) => sum + toNumber(item.tutar || item.amount), 0),
+      totalAmount: son12Records.reduce((sum, item) => sum + item.tutarNumber, 0),
+      collectedAmount: son12Records.reduce((sum, item) => sum + item.tahsilatNumber, 0),
+      remainingAmount: son12Records.reduce((sum, item) => sum + item.kalanTutarNumber, 0),
       paidCount: son12Records.filter((item) => item.durum === 'odendi').length,
       waitingCount: son12Records.filter((item) => item.durum === 'bekliyor').length,
+      partialCount: son12Records.filter((item) => item.durum === 'kismi').length,
       overdueCount: son12Records.filter((item) => item.durum === 'gecikti').length,
-      openAmount: son12Records
-        .filter((item) => item.durum !== 'odendi')
-        .reduce((sum, item) => sum + toNumber(item.tutar || item.amount), 0),
+      openAmount: son12Records.reduce((sum, item) => sum + item.kalanTutarNumber, 0),
     };
   }, [monthlyRows]);
 
@@ -109,9 +119,11 @@ export default function ParentPaymentsScreen({ navigation }) {
         <Text style={styles.heroTitle}>{t('parent.payments.heroTitle')}</Text>
         <Text style={styles.heroSubtitle}>{selectedChild ? getChildName(selectedChild, t) : t('parent.payments.heroSubtitleFallback')}</Text>
         <View style={styles.statGrid}>
-          <StatBox styles={styles} label={t('parent.payments.statTotal')} value={formatMoney(stats.totalAmount)} />
-          <StatBox styles={styles} label={t('parent.payments.statOpen')} value={formatMoney(stats.openAmount)} danger={stats.openAmount > 0} />
+          <StatBox styles={styles} label="Toplam borç" value={formatMoney(stats.totalAmount)} />
+          <StatBox styles={styles} label="Tahsil edilen" value={formatMoney(stats.collectedAmount)} />
+          <StatBox styles={styles} label="Kalan borç" value={formatMoney(stats.remainingAmount)} danger={stats.remainingAmount > 0} />
           <StatBox styles={styles} label={t('parent.payments.statPaid')} value={String(stats.paidCount)} />
+          <StatBox styles={styles} label="Kısmi ödeme" value={String(stats.partialCount)} />
           <StatBox styles={styles} label={t('parent.payments.statOverdue')} value={String(stats.overdueCount)} danger={stats.overdueCount > 0} />
         </View>
       </View>
@@ -157,7 +169,7 @@ function StatBox({ styles, label, value, danger }) {
 
 function MonthPaymentCard({ row, styles, t }) {
   const record = row.record;
-  const status = getStatusMeta(row.status, t);
+  const status = getStatusMeta(record ? row.status : 'kayitYok', t);
   return (
     <View style={styles.monthCard}>
       <View style={{ flex: 1, minWidth: 0 }}>
@@ -165,9 +177,12 @@ function MonthPaymentCard({ row, styles, t }) {
         <Text style={styles.monthDesc} numberOfLines={1}>{record?.baslik || record?.title || record?.aciklama || t('parent.payments.monthlyRecordFallback')}</Text>
         {record?.sonOdemeTarihi ? <Text style={styles.dueDate}>{t('parent.payments.dueDate')}: {formatDisplayDate(record.sonOdemeTarihi)}</Text> : null}
         {record?.odemeTarihi ? <Text style={styles.paidDate}>{t('parent.payments.paidDate')}: {formatDisplayDate(record.odemeTarihi)}</Text> : null}
+        {record?.tahsilatNumber > 0 ? <Text style={styles.collectedLine}>Tahsil edilen: {formatMoney(record.tahsilatNumber)}</Text> : null}
+        {record?.kalanTutarNumber > 0 && record?.tahsilatNumber > 0 ? <Text style={styles.remainingLine}>Kalan: {formatMoney(record.kalanTutarNumber)}</Text> : null}
+        {record?.tahsilatlar ? <CollectionHistory entries={record.tahsilatlar} styles={styles} /> : null}
       </View>
       <View style={styles.amountBlock}>
-        <Text style={styles.amount}>{record ? formatMoney(record.tutar || record.amount) : '-'}</Text>
+        <Text style={styles.amount}>{record ? formatMoney(record.tutarNumber) : '-'}</Text>
         <View style={[styles.statusBadge, { backgroundColor: status.bg }]}>
           <Text style={[styles.statusText, { color: status.color }]}>{status.icon} {status.label}</Text>
         </View>
@@ -184,15 +199,37 @@ function PaymentCard({ item, styles, t }) {
         <Text style={styles.paymentTitle} numberOfLines={1}>{item.baslik || item.aciklama || item.description || t('parent.payments.paymentFallback')}</Text>
         <Text style={styles.paymentDesc}>{item.donem || item.tarih || `${item.ay || ''} ${item.yil || ''}`.trim() || t('parent.payments.periodFallback')}</Text>
         {item.sonOdemeTarihi ? <Text style={styles.dueDate}>{t('parent.payments.dueDate')}: {formatDisplayDate(item.sonOdemeTarihi)}</Text> : null}
+        {item.tahsilatNumber > 0 ? <Text style={styles.collectedLine}>Tahsil edilen: {formatMoney(item.tahsilatNumber)}</Text> : null}
+        {item.kalanTutarNumber > 0 && item.tahsilatNumber > 0 ? <Text style={styles.remainingLine}>Kalan: {formatMoney(item.kalanTutarNumber)}</Text> : null}
+        {item.tahsilatlar ? <CollectionHistory entries={item.tahsilatlar} styles={styles} /> : null}
       </View>
       <View style={styles.amountBlock}>
-        <Text style={styles.amount}>{formatMoney(item.tutar || item.amount)}</Text>
+        <Text style={styles.amount}>{formatMoney(item.tutarNumber)}</Text>
         <View style={[styles.statusBadge, { backgroundColor: status.bg }]}>
           <Text style={[styles.statusText, { color: status.color }]}>{status.icon} {status.label}</Text>
         </View>
       </View>
     </View>
   );
+}
+
+function CollectionHistory({ entries, styles }) {
+  const list = (Array.isArray(entries) ? entries : Object.values(entries || {})).filter(Boolean);
+  if (!list.length) return null;
+  return (
+    <View style={styles.collectionHistory}>
+      <Text style={styles.collectionHistoryTitle}>Tahsilat geçmişi</Text>
+      {list.map((entry, index) => (
+        <Text key={entry.id || `${entry.tarih || 'tarih'}-${index}`} style={styles.collectionHistoryLine}>
+          {formatMoney(entry.tutar ?? entry.amount)} · {entry.tarih ? formatDisplayDate(entry.tarih) : 'Tarih yok'} · {methodLabel(entry.yontem)}{entry.aciklama ? ` · ${entry.aciklama}` : ''}
+        </Text>
+      ))}
+    </View>
+  );
+}
+
+function methodLabel(value) {
+  return ({ nakit: 'Nakit', havale: 'Havale / EFT', kart: 'Kart', diger: 'Diğer' })[value] || value || 'Belirtilmedi';
 }
 
 function buildLastMonths(count, t) {
@@ -205,6 +242,9 @@ function buildLastMonths(count, t) {
 }
 
 function normalizeStatus(item) {
+  const helperStatus = getPaymentStatus(item);
+  if (helperStatus === 'odendi') return 'odendi';
+  if (helperStatus === 'kismi') return 'kismi';
   const raw = String(item?.durum || item?.status || '').toLowerCase().trim();
   if (['odendi', 'ödendi', 'paid', 'tamamlandi', 'tamamlandı'].includes(raw)) return 'odendi';
   if (['gecikti', 'geçti', 'late', 'overdue'].includes(raw)) return 'gecikti';
@@ -272,6 +312,11 @@ const createStyles = (theme) => {
     paymentDesc: { color: t.muted, fontSize: 12, fontWeight: '700', marginTop: 4 },
     dueDate: { color: t.orange, fontSize: 11, fontWeight: '800', marginTop: 4 },
     paidDate: { color: t.green, fontSize: 11, fontWeight: '800', marginTop: 4 },
+    collectedLine: { color: t.green, fontSize: 11, fontWeight: '800', marginTop: 4 },
+    remainingLine: { color: t.orange, fontSize: 11, fontWeight: '800', marginTop: 3 },
+    collectionHistory: { marginTop: 7, paddingTop: 6, borderTopWidth: 1, borderTopColor: t.border },
+    collectionHistoryTitle: { color: t.text, fontSize: 10, fontWeight: '900', marginBottom: 3 },
+    collectionHistoryLine: { color: t.muted, fontSize: 10, fontWeight: '700', marginTop: 2 },
     amountBlock: { alignItems: 'flex-end', marginLeft: 10, maxWidth: 126 },
     amount: { color: t.text, fontSize: 16, fontWeight: '900', textAlign: 'right' },
     statusBadge: { marginTop: 6, paddingHorizontal: 9, paddingVertical: 5, borderRadius: 99 },
