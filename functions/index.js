@@ -973,32 +973,33 @@ async function getParentIdsForSiniflar(sinifIds = [], kresId = '') {
 function getAnnouncementRecipients(announcementId, announcement, users, children, classes) {
   const kresId = String(announcement.kresId || '');
   const targetRole = String(announcement.targetRole || announcement.hedefRol || announcement.hedefTipi || 'all').toLowerCase();
-  const classId = String(announcement.sinifId || '');
-  const classScoped = !!classId || targetRole === 'sinif';
+  const classIds = unique([...arr(announcement.sinifIds), announcement.sinifId]);
+  const classScoped = classIds.length > 0 || targetRole === 'sinif';
   const recipients = new Map();
   const addUser = (userId, user, role, className = '') => {
     if (!userId || !user || (user.kresId && String(user.kresId) !== kresId)) return;
     const name = [user.ad, user.soyad].filter(Boolean).join(' ').trim() || user.adSoyad || user.kullaniciAdi || user.email || 'Kullanıcı';
     recipients.set(String(userId), { userId: String(userId), adSoyad: String(name), rol: role, sinif: className || '' });
   };
-  const classData = classId ? (classes[classId] || {}) : {};
-  const classTeacherIds = unique([...arr(classData.ogretmenIds), classData.ogretmenId]);
+  const classDataList = classIds.map((id) => classes[id] || {});
+  const classNames = classDataList.map((item) => item.ad).filter(Boolean).join(', ');
+  const classTeacherIds = unique(classDataList.flatMap((item) => [...arr(item.ogretmenIds), item.ogretmenId]));
   const includeParents = targetRole === 'all' || targetRole === 'veli' || targetRole === 'sinif';
   const includeTeachers = targetRole === 'all' || targetRole === 'ogretmen' || classScoped;
   if (includeParents) {
     Object.entries(children || {}).forEach(([childId, child = {}]) => {
       if (String(child.kresId || '') !== kresId) return;
-      if (classScoped && String(child.sinifId || '') !== classId) return;
-      getParentIdsFromChild(child).forEach((parentId) => addUser(parentId, users[parentId], 'veli', classData.ad || ''));
+      if (classScoped && !classIds.includes(String(child.sinifId || ''))) return;
+      getParentIdsFromChild(child).forEach((parentId) => addUser(parentId, users[parentId], 'veli', classNames));
     });
   }
   if (includeTeachers) {
     Object.entries(users || {}).forEach(([userId, user = {}]) => {
       if (normalizeRole(user.rol) !== 'ogretmen') return;
       if (classScoped && !classTeacherIds.includes(String(userId))) return;
-      addUser(userId, user, 'ogretmen', classData.ad || '');
+      addUser(userId, user, 'ogretmen', classNames);
     });
-    classTeacherIds.forEach((teacherId) => addUser(teacherId, users[teacherId], 'ogretmen', classData.ad || ''));
+    classTeacherIds.forEach((teacherId) => addUser(teacherId, users[teacherId], 'ogretmen', classNames));
   }
   return Array.from(recipients.values());
 }
