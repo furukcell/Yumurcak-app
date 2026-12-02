@@ -7,6 +7,7 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { ScreenShell, EmptyState, LoadingScreen, useNodeList, useParentBase, THEME } from './parentShared';
 import { formatDisplayDate } from '../../utils/dateFormat';
+import { markAnnouncementViewed } from '../../utils/announcementViews';
 
 function targetRoleOf(item) {
   return item.targetRole || item.hedefRol || item.hedefTipi || 'all';
@@ -43,7 +44,7 @@ function timeTextOf(item) {
 
 export default function ParentAnnouncementsScreen({ navigation }) {
   const { t } = useTranslation();
-  const { loading, selectedChild, kresId, sinifId } = useParentBase();
+  const { loading, selectedChild, kresId, sinifId, parentId, parentName } = useParentBase();
   
   const announcements = useNodeList('duyurular', kresId);
   const [filter, setFilter] = useState('all');
@@ -56,7 +57,7 @@ export default function ParentAnnouncementsScreen({ navigation }) {
       .filter((item) => {
         const targetRole = targetRoleOf(item);
         if (targetRole === 'ogretmen') return false;
-        if (targetRole === 'veli') return true;
+        if (targetRole === 'veli') return !item.sinifId || (!!sinifId && item.sinifId === sinifId);
         if (targetRole === 'sinif') return !!sinifId && item.sinifId === sinifId;
         return !item.sinifId || item.sinifId === sinifId;
       })
@@ -68,6 +69,17 @@ export default function ParentAnnouncementsScreen({ navigation }) {
       })
       .sort((a, b) => Number(b.createdAt || b.tarih || 0) - Number(a.createdAt || a.tarih || 0));
   }, [announcements, kresId, sinifId, filter, t]);
+
+  const toggleAnnouncement = (item, expanded) => {
+    if (expanded) {
+      markAnnouncementViewed(item.id).catch((error) => {
+        console.warn('Duyuru görüntülenme kaydı oluşturulamadı:', error?.message || error);
+      });
+      setExpandedId(item.id);
+    } else {
+      setExpandedId(null);
+    }
+  };
 
   if (loading) return <LoadingScreen text={t('parent.announcements.loading')} />;
 
@@ -106,7 +118,7 @@ export default function ParentAnnouncementsScreen({ navigation }) {
               const important = isImportant(item, t);
 
               return (
-                <TouchableOpacity key={item.id} style={local.card} onPress={() => setExpandedId(expanded ? null : item.id)} activeOpacity={0.88}>
+                <TouchableOpacity key={item.id} style={local.card} onPress={() => toggleAnnouncement(item, !expanded)} activeOpacity={0.88}>
                   <View style={local.cardTopRow}>
                     <Text style={[local.typePill, isClass ? local.classPill : local.schoolPill]}>{isClass ? '👥 ' : '🏫 '}{labelOf(item, t)}</Text>
                     {important ? <Text style={local.importantPill}>★ {t('parent.announcements.important')}</Text> : null}
