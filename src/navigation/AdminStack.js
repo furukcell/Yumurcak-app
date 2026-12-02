@@ -16,6 +16,7 @@ import AnnouncementListScreen from '../screens/admin/AnnouncementListScreen';
 import AnnouncementFormScreen from '../screens/admin/AnnouncementFormScreen';
 import PaymentListScreen from '../screens/admin/PaymentListScreen';
 import PaymentFormScreen from '../screens/admin/PaymentFormScreen';
+import AdminFeeSettingsScreen from '../screens/admin/AdminFeeSettingsScreen';
 import PollManagementScreen from '../screens/admin/PollManagementScreen';
 import AdminBellScreen from '../screens/admin/AdminBellScreen';
 import LessonScheduleListScreen from '../screens/admin/LessonScheduleListScreen';
@@ -89,6 +90,7 @@ export default function AdminStack() {
     stackScreen('AnnouncementForm', AnnouncementFormScreen, { title: t('admin.navigation.announcementForm') }),
     stackScreen('PaymentList', PaymentListScreen, { title: t('admin.navigation.paymentList') }),
     stackScreen('PaymentForm', PaymentFormScreen, { title: t('admin.navigation.paymentForm') }),
+    stackScreen('AdminFeeSettings', AdminFeeSettingsScreen, { title: 'Ücret Tarifesi' }),
     stackScreen('PollManagement', PollManagementScreen, { title: t('admin.navigation.pollManagement') }),
     stackScreen('AdminBell', AdminBellScreen, { title: t('admin.navigation.bell') }),
     stackScreen('LessonScheduleList', LessonScheduleListScreen, { title: t('admin.navigation.lessonSchedule') }),
