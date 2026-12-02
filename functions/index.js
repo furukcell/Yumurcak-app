@@ -973,7 +973,7 @@ async function getParentIdsForSiniflar(sinifIds = [], kresId = '') {
 function getAnnouncementRecipients(announcementId, announcement, users, children, classes) {
   const kresId = String(announcement.kresId || '');
   const targetRole = String(announcement.targetRole || announcement.hedefRol || announcement.hedefTipi || 'all').toLowerCase();
-  const classIds = unique([...arr(announcement.sinifIds), announcement.sinifId]);
+  const classIds = unique([...arr(announcement.sinifIds), announcement.sinifId, announcement.classId].filter(Boolean).map(String));
   const classScoped = classIds.length > 0 || targetRole === 'sinif';
   const recipients = new Map();
   const addUser = (userId, user, role, className = '') => {
