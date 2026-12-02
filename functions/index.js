@@ -1066,17 +1066,31 @@ exports.getAnnouncementReadStats = functions.region('europe-west1').https.onCall
   const callerId = String(userIdSnap.val() || '');
   const callerSnap = callerId ? await db.ref(`kullanicilar/${callerId}`).once('value') : null;
   const caller = callerSnap && callerSnap.exists() ? callerSnap.val() : null;
-  if (!caller || !['yonetici', 'superadmin'].includes(normalizeRole(caller.rol))) throw new functions.https.HttpsError('permission-denied', 'Duyuru istatistiklerini görme yetkiniz yok.');
+  const callerRole = caller ? normalizeRole(caller.rol) : '';
+  if (!caller || !['yonetici', 'superadmin', 'ogretmen'].includes(callerRole)) throw new functions.https.HttpsError('permission-denied', 'Duyuru istatistiklerini görme yetkiniz yok.');
   const announcementSnap = await db.ref(`duyurular/${announcementId}`).once('value');
   if (!announcementSnap.exists()) throw new functions.https.HttpsError('not-found', 'Duyuru bulunamadı.');
   const announcement = announcementSnap.val() || {};
   const kresId = String(announcement.kresId || '');
-  if (normalizeRole(caller.rol) !== 'superadmin' && String(caller.kresId || '') !== kresId) throw new functions.https.HttpsError('permission-denied', 'Bu kurumun duyurusuna erişim yetkiniz yok.');
+  if (callerRole !== 'superadmin' && String(caller.kresId || '') !== kresId) throw new functions.https.HttpsError('permission-denied', 'Bu kurumun duyurusuna erişim yetkiniz yok.');
+  if (callerRole === 'ogretmen') {
+    const classIds = unique([...arr(announcement.sinifIds), announcement.sinifId, announcement.classId].filter(Boolean).map(String));
+    if (!classIds.length) throw new functions.https.HttpsError('permission-denied', 'Öğretmenler yalnızca kendi sınıflarına ait duyuruların görüntülenme bilgisini görebilir.');
+    const classesSnap = await db.ref('siniflar').orderByChild('kresId').equalTo(kresId).once('value');
+    const assignedClassIds = [];
+    classesSnap.forEach((child) => {
+      const cls = child.val() || {};
+      const teacherIds = unique([...arr(cls.ogretmenIds), cls.ogretmenId].map(String));
+      if (teacherIds.includes(callerId)) assignedClassIds.push(String(child.key));
+    });
+    if (!classIds.some((id) => assignedClassIds.includes(id))) throw new functions.https.HttpsError('permission-denied', 'Bu duyuru kendi sınıfınıza ait değil.');
+  }
   const [audience, viewsSnap] = await Promise.all([getOrCreateAnnouncementAudience(db, announcementId, announcement), db.ref(`duyuruGoruntulemeleri/${announcementId}`).once('value')]);
   const views = viewsSnap.val() || {};
   const recipients = audience.map((person) => ({ ...person, gorulduAt: views[person.userId] && views[person.userId].gorulduAt ? Number(views[person.userId].gorulduAt) : null, goruldu: !!(views[person.userId] && views[person.userId].gorulduAt) }))
     .sort((a, b) => Number(!!b.goruldu) - Number(!!a.goruldu) || a.adSoyad.localeCompare(b.adSoyad, 'tr'));
-  return { announcementId, hedeflenen: recipients.length, goruntulenen: recipients.filter((item) => item.goruldu).length, goruntulenmeyen: recipients.filter((item) => !item.goruldu).length, recipients };
+  const visibleRecipients = callerRole === 'ogretmen' ? recipients.filter((item) => item.rol === 'veli') : recipients;
+  return { announcementId, hedeflenen: visibleRecipients.length, goruntulenen: visibleRecipients.filter((item) => item.goruldu).length, goruntulenmeyen: visibleRecipients.filter((item) => !item.goruldu).length, recipients: visibleRecipients };
 });
 exports.createNotificationOnAnnouncementCreate = functions
   .region('europe-west1')
