@@ -20,6 +20,8 @@ import { ref, push, update } from 'firebase/database';
 import { database } from '../../config/firebase';
 import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '../../context/AuthContext';
+import { markAnnouncementViewed } from '../../utils/announcementViews';
 import { THEME, useTeacherData, ScreenHeader, LoadingState, EmptyState, formatDate } from './teacherShared';
 import AppSuccessToast from '../../components/AppSuccessToast';
 
@@ -59,6 +61,7 @@ export default function TeacherAnnouncementsScreen() {
   const onHeaderLayout = useCallback((e) => setHeaderHeight(e.nativeEvent.layout.height), []);
   const navigation = useNavigation();
   const { loading, teacherId, kresId, currentClass, announcements } = useTeacherData();
+  const { kullanici } = useAuth();
 
   const [showForm, setShowForm] = useState(false);
   const [baslik, setBaslik] = useState('');
@@ -100,6 +103,17 @@ export default function TeacherAnnouncementsScreen() {
     const schoolCount = visible.filter((item) => targetRoleOf(item) !== 'sinif' && item.olusturanRol !== 'ogretmen').length;
     return { total: visible.length, classCount, schoolCount };
   }, [visible]);
+
+  const toggleAnnouncement = (item, expanded) => {
+    if (expanded) {
+      markAnnouncementViewed(item.id).catch((error) => {
+        console.warn('Duyuru görüntülenme kaydı oluşturulamadı:', error?.message || error);
+      });
+      setExpandedId(item.id);
+    } else {
+      setExpandedId(null);
+    }
+  };
 
   if (loading) return <LoadingState text={t('teacher.announcements.loading')} />;
 
@@ -288,7 +302,7 @@ export default function TeacherAnnouncementsScreen() {
                     {timeText ? <Text style={styles.timeText}>{timeText}</Text> : null}
                     {item.senderName ? <Text style={styles.timeText}>{item.senderName}</Text> : null}
                   </View>
-                  <TouchableOpacity style={styles.actionButtonSoft} onPress={() => setExpandedId(expanded ? null : item.id)} activeOpacity={0.85}>
+                  <TouchableOpacity style={styles.actionButtonSoft} onPress={() => toggleAnnouncement(item, !expanded)} activeOpacity={0.85}>
                     <Text style={styles.actionButtonSoftText}>{expanded ? t('teacher.announcements.closeButton') : t('teacher.announcements.viewButton')}</Text>
                   </TouchableOpacity>
                   <TouchableOpacity style={[styles.editButton, !canEdit && styles.disabledAction]} onPress={() => openEditForm(item)} activeOpacity={0.85}>
