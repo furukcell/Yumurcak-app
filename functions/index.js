@@ -977,7 +977,7 @@ function getAnnouncementRecipients(announcementId, announcement, users, children
   const classScoped = !!classId || targetRole === 'sinif';
   const recipients = new Map();
   const addUser = (userId, user, role, className = '') => {
-    if (!userId || !user || String(user.kresId || '') !== kresId) return;
+    if (!userId || !user || (user.kresId && String(user.kresId) !== kresId)) return;
     const name = [user.ad, user.soyad].filter(Boolean).join(' ').trim() || user.adSoyad || user.kullaniciAdi || user.email || 'Kullanıcı';
     recipients.set(String(userId), { userId: String(userId), adSoyad: String(name), rol: role, sinif: className || '' });
   };
