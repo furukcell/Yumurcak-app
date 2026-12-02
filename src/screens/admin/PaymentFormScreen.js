@@ -191,7 +191,7 @@ export default function PaymentFormScreen() {
       const adet = planTanimTuru === 'sure'
         ? Math.floor(Number(onlyNumberText(taksitSayisi)))
         : (() => {
-            const match = /^(\\d{4})-(\\d{2})$/.exec(String(planBitisTarihi || '').trim());
+            const match = /^(\d{4})-(\d{2})$/.exec(String(planBitisTarihi || '').trim());
             if (!match) return NaN;
             const endYear = Number(match[1]);
             const endMonth = Number(match[2]);
@@ -200,7 +200,7 @@ export default function PaymentFormScreen() {
       if (!Number.isInteger(adet) || adet < 1 || adet > 60) {
         return Alert.alert(t('admin.paymentForm.error'), 'Ödeme planı 1 ile 60 ay arasında olmalı.');
       }
-      if (planTanimTuru === 'bitis' && !/^(\\d{4})-(0[1-9]|1[0-2])$/.test(String(planBitisTarihi || '').trim())) {
+      if (planTanimTuru === 'bitis' && !/^(\d{4})-(0[1-9]|1[0-2])$/.test(String(planBitisTarihi || '').trim())) {
         return Alert.alert(t('admin.paymentForm.error'), 'Bitiş ayını YYYY-AA biçiminde girin.');
       }
       const gun = Math.floor(Number(onlyNumberText(sonGun)));
@@ -356,7 +356,7 @@ export default function PaymentFormScreen() {
   const seciliCocuk = cocuklar.find((c) => c.id === seciliCocukId) || {};
   const planAktif = planModu && !duzenleme;
   const planTutar = Number(onlyNumberText(tutar));
-  const planEndMatch = /^(\\d{4})-(0[1-9]|1[0-2])$/.exec(String(planBitisTarihi || '').trim());
+  const planEndMatch = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(String(planBitisTarihi || '').trim());
   const planAdet = planTanimTuru === 'sure'
     ? Math.floor(Number(onlyNumberText(taksitSayisi)))
     : planEndMatch
