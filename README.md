@@ -10,39 +10,27 @@ Uygulama **Expo / React Native + Firebase** altyapısı üzerine kuruludur ve y�
 
 ## 🚀 Güncel Durum
 
-### 🟢 Ana ürün tamamlandı
+### 🟢 Ürün durumu: Gerçek kurumlarda kullanıma geçiş
 
-Yumurcak'ın ana ürün geliştirme fazları tamamlanmıştır.
-
-Şu anda proje:
+Yumurcak'ın temel ürün modülleri ve yönetim akışları geliştirilmiştir. Proje artık pilot/test kurumu arama aşamasında değil; **gerçek kurumların kurulumu, kullanıma alınması, kullanıcı alışkanlığının oluşturulması ve ticari devamlılığın sağlanması** aşamasındadır.
 
 ```txt
-Ana ürün geliştirme         ✅ TAMAMLANDI
-Admin paneli                ✅
-Öğretmen paneli             ✅
-Veli paneli                 ✅
-Firebase backend            ✅
-Günlük takip                ✅
-Bildirim sistemi            ✅
-Galeri                      ✅
-Döküman / PDF sistemi       ✅
-Uyum modülü                 ✅
-Gelişim sistemi             ✅
-Rozet sistemi               ✅
-Mesajlaşma                  ✅
-Duyuru / Anket              ✅
-Ödeme takibi                ✅
-Abonelik altyapısı (Android)✅
-Abonelik altyapısı (iOS)    🟡 KURULUYOR
-AI günlük özet              ✅
-Dil desteği                 ✅
-Android (Google Play)       ✅ YAYINDA 
-iOS (App Store)             ✅  REVIEW'DA
-Pilot kurumlar              ✅ başladı
-Son gerçek cihaz testleri   ✅ 
+Mobil uygulama ve temel modüller     ✅ Geliştirildi
+Yönetici / öğretmen / veli rolleri   ✅
+Web yönetim paneli                   ✅ Temel fazlar tamamlandı
+Android uygulaması                  ✅ Google Play'de yayında
+Gerçek kurumlarla başlangıç          🟢 DEVAM EDİYOR
+1. kurum deneyimi                    ⚠️ Kullanım durdu
+2. kurum kurulumu                    🟡 Tamamlanma aşamasında
+Kurum içi eğitim ve alışkanlık       🔄 Devam eden odak
+Geri bildirim ve iyileştirmeler      🔄 Sürekli
+Yeni kurum kazanımı                  🎯 Büyüme odağı
+Apple / iOS süreçleri               🟡 Ayrı takip ediliyor
 ```
 
-Yumurcak artık yeni özelliklerin sürekli eklendiği erken aşama bir prototip değil; **gerçek kreşlerde kullanılmak üzere hazırlanmış, ticari kullanıma yönelik bir SaaS ürünüdür.**
+İlk gerçek kurum uygulamayı denedi; ancak velilerin uygulamayı benimsemesi ve aktif kullanması tarafında yaşanan güçlükler nedeniyle kurum kullanımı bıraktı. Bu deneyim, ürünün yalnızca teknik olarak çalışmasının yeterli olmadığını; veli ve öğretmen adaptasyonu, kurum içi iletişim ve kurulum sonrası desteğin de kritik olduğunu gösterdi. İkinci kurumun kurulumu ise tamamlanma aşamasındadır.
+
+Bu nedenle mevcut aşama **pilot kurum arayışı değil, gerçek müşteri onboarding'i ve kullanımın sürdürülebilir hâle getirilmesidir.**
 
 ---
 
@@ -541,13 +529,13 @@ Altyapı:
 | Kurum       |  51–100 | 3.000 TL | 30.0000 TL |
 | Kurumsal    |    100+ |     Özel |      Özel |
 
-> Pilot kurumlara özel başlangıç fiyatları ayrıca uygulanabilir.
+> Fiyatlar ve paket kapsamı kurumla yapılan güncel ticari anlaşmaya göre teyit edilmelidir. Bu tabloda yer alan tutarlar README'de kayıtlı fiyat bilgisidir; canlı satış teklifi yerine geçmez.
 
 ---
 
 # 🍎 App Store (iOS) Durumu
 
-Yumurcak, Google Play'e ek olarak Apple App Store'a da hazırlanıyor. iOS tarafı ayrı bir süreç olduğu için burada takip ediliyor.
+Android uygulaması Google Play'de yayındadır. iOS yayın ve uygulama içi satın alma süreçleri Android'den ayrı yürütülür; aşağıdaki maddeler son bilinen proje notlarını yansıtır ve App Store Connect üzerinden güncel durum ayrıca doğrulanmalıdır.
 
 ```txt
 App Store Connect kaydı              ✅
@@ -747,21 +735,15 @@ Faz 5 — Finans (Ödemeler)                                       ✅
 Faz 6 — Ayarlar (Kurum/Tema/Abonelik/Kurum Zili/Yasal Belgeler) ✅
 ```
 
-Bilinen kapsam dışı noktalar: Servis aylık istatistik sekmesi, gerçek
-abonelik satın alma (RevenueCat/App Store/Play Store mobil-özel
-olduğu için web'de sadece durum görüntüleme + demo/promosyon var),
-ve ayrıca planlanan Muhasebe modülü (Gider Takibi, İzin Yönetimi vb.)
-henüz başlanmadı.
+Bilinen kapsam dışı noktalar: Servis aylık istatistik sekmesi ve ayrıca planlanan Muhasebe modülü (Gider Takibi, İzin Yönetimi vb.) henüz tamamlanmadı. Web panelinde gerçek abonelik satın alma yapılmaz; abonelik durumu görüntüleme ve mevcut demo/promosyon akışları bulunur.
 
-Sıradaki adım: GitHub'a toplu yükleme sonrası uçtan uca canlı test
-(özellikle Firebase Auth hesabı oluşturan Öğretmen/Veli/Servisci
-ekleme akışları ve Storage'a kurum logosu yükleme).
+Mevcut odak, tamamlanan paneli gerçek kurumların günlük işleyişine sorunsuz biçimde yerleştirmek; kurum personelinin ve velilerin sisteme katılımını sağlamak, kurulum sonrası destek vermek ve kullanım geri bildirimlerini ürüne aktarmaktır.
 
 ---
 
 # 🌍 Dil Desteği
 
-Dil desteği şu anda aktif geliştirme aşamasındadır.
+Dil altyapısı projede bulunmaktadır. Türkçe ana kullanım dili olarak ele alınır; diğer dillerin tüm ekranlarda eksiksiz ve uçtan uca kullanılabilirliği ayrıca doğrulanmalıdır.
 
 Mevcut altyapı:
 
@@ -790,88 +772,76 @@ Dil sistemi tamamlandığında Yumurcak'ın uluslararası kullanıma uygun altya
 
 ---
 
-# 🧪 Canlıya Geçiş Durumu
+# 🚀 Gerçek Kurumlarda Kullanım ve Operasyon
 
-Ana ürün geliştirmesi tamamlanmıştır.
+Yumurcak artık test/pilot kurum arama aşamasını geride bırakmıştır. Gerçek kurumlarla kurulum ve kullanım süreci başlamıştır.
 
-Şu anda odak:
+## Mevcut kurum durumu
 
+| Kurum süreci | Durum | Açıklama |
+|---|---|---|
+| İlk gerçek kurum | Kullanım durdu | Kurum uygulamayı denedi; velilerin uygulamayı benimsemesi ve aktif kullanıma geçmesi tarafındaki güçlükler nedeniyle devam etmedi. |
+| İkinci gerçek kurum | Kurulum tamamlanıyor | Kurum kurulumu ve kullanıma hazırlık süreci devam ediyor. |
 
-### 1. Gerçek cihaz testleri
+Bu iki deneyim birbirinden ayrı değerlendirilmelidir: İlk kurumun bırakma nedeni, velilerin uygulamayı kullanmaya geçişinde yaşanan adaptasyon sorunudur. Bu durum tek başına uygulamanın teknik olarak başarısız olduğu anlamına gelmez; onboarding, eğitim ve veli katılımının güçlendirilmesi gerektiğini gösterir.
 
-```txt
-🟡 SON KONTROLLER
-```
+## Yeni kurum onboarding süreci
 
-Kontrol edilecek temel akışlar:
+1. Kurum ve yönetici hesabının oluşturulması.
+2. Sınıfların, öğretmenlerin, çocukların ve veli hesaplarının tanımlanması.
+3. Öğretmen ve yöneticiye uygulama eğitimi verilmesi.
+4. Velilerin uygulamayı indirmesi, hesaplarına erişmesi ve temel ekranları kullanmaya başlaması.
+5. İlk haftalarda kurumla yakın iletişim kurularak erişim ve kullanım sorunlarının çözülmesi.
+6. Günlük takip, duyuru, galeri ve ödeme gibi temel modüllerin kurumun gerçek iş akışına yerleştirilmesi.
+7. Kullanım geri bildirimlerinin toplanması ve gerekli ürün iyileştirmelerinin yapılması.
 
-* Admin giriş
-* Öğretmen giriş
-* Veli giriş
-* Kullanıcı bağlantıları
-* Günlük rapor
-* Yoklama
-* Gelişim
-* Uyum
-* Rozet
-* Galeri
-* Duyuru
-* Anket
-* Ödeme
-* Mesaj
-* Bildirim
-* PDF
-* Tema
-* Döküman yayınlama
-* Geçen ayı kopyalama
-* Arşiv
+## Operasyonel öncelikler
 
-### 2. Abonelik testi
-
-```txt
-🟡 SON KONTROL
-```
-
-* Google Play satın alma
-* RevenueCat entitlement
-* Restore
-* Firebase abonelik kaydı
-* Apple In-App Purchase satın alma (iOS tarafı — Paid Apps Agreement onaylanınca)
-
-### 3. Firebase güvenlik kontrolü
-
-```txt
-🟡 SON AUDIT
-```
-
-### 4. App Store (iOS) yayını
-
-```txt
-🟡 1.0 REVIEW'DA — bkz. "App Store (iOS) Durumu" bölümü
-```
-
-### 5. Pilot kurumlar
-
-```txt
-🟡 HAZIRLANIYOR
-```
-
-Gerçek kreşlerden kullanım verisi ve geri bildirim toplanacaktır.
+- Kurulumun yalnızca hesap açılmasıyla bitmemesi; öğretmen ve velilerin aktif kullanıma geçmesi.
+- Veli katılımını artıracak kısa ve anlaşılır kullanım anlatımları hazırlamak.
+- Kurum yöneticisi için kurulum ve kullanım kontrol listesi oluşturmak.
+- İlk 7–14 gün boyunca kurumla düzenli iletişim kurmak.
+- Giriş, bildirim, fotoğraf/video yükleme ve günlük rapor gibi kritik akışları gerçek kullanımda izlemek.
+- Gelen talepleri hata, kullanım zorluğu ve yeni özellik isteği olarak ayrı sınıflandırmak.
+- Kullanımın devamlılığını ve aboneliğe dönüşümü kurum bazında takip etmek.
 
 ---
 
-# ✅ Yapılacaklar (Kısa Vadeli)
+# ✅ Güncel Yapılacaklar
 
-```txt
-[ ] Apple 2FA SMS sorunu çözülecek (Apple destek / call-me / trusted device)
-[ ] Business → Agreements, Tax and Banking onaylanacak
-[ ] Apple Subscriptions (Subscription Group + Product ID'ler) oluşturulacak
-[ ] RevenueCat'te Apple Product ID eşleştirmesi yapılacak
-[ ] iOS 1.0 App Store review sonucu takip edilecek (Automatic release açık)
-[ ] Bir sonraki version ile Apple abonelik ürünleri submit edilecek
-[ ] Gerçek cihaz testleri tamamlanacak (Android + iOS)
-[ ] Pilot kurumlar sisteme alınacak
-```
+Bu liste eski test/pilot hazırlık maddeleri yerine gerçek kurum onboarding'i ve ticari büyüme sürecini gösterir. Tamamlandığı doğrulanmayan işler açık bırakılmıştır.
+
+### İkinci kurumun devreye alınması
+
+- [ ] Kurum kurulumundaki eksik hesap ve sınıf tanımlarını tamamla.
+- [ ] Yönetici ve öğretmenlere kısa uygulama eğitimi ver.
+- [ ] Velilere indirme, giriş ve temel kullanım yönergesini ilet.
+- [ ] Velilerin uygulamaya giriş ve ilk kullanım durumunu kurumla birlikte takip et.
+- [ ] İlk hafta destek ve geri bildirim görüşmesi yap.
+- [ ] Günlük rapor, duyuru, galeri ve bildirim akışlarının kurumda kullanıldığını doğrula.
+
+### Ürün ve müşteri başarısı
+
+- [ ] Veli onboarding mesajı ve kısa kullanım kılavuzu hazırla.
+- [ ] Kurum yöneticisi için kurulum kontrol listesi hazırla.
+- [ ] Öğretmenler için temel kullanım anlatımı hazırla.
+- [ ] Kullanım bırakma riskini erken gösterecek kurum takip tablosu oluştur.
+- [ ] İlk kurumdan öğrenilen veli adaptasyonu sorunlarına yönelik iyileştirmeleri belirle.
+- [ ] Gerçek kullanım sırasında gelen hataları önceliklendirip düzelt.
+
+### Satış ve büyüme
+
+- [ ] İkinci kurumun aktif kullanıma geçişini tamamla.
+- [ ] Kurulum ve onboarding sürecini tekrarlanabilir standart hâle getir.
+- [ ] Yeni kurum görüşmelerini ve demo süreçlerini sürdür.
+- [ ] Ücretli devam kararını ve abonelik başlangıç tarihlerini kurum bazında takip et.
+
+### Apple / iOS — ayrı teknik ve ticari takip
+
+- [ ] App Store Connect'te uygulamanın güncel inceleme/yayın durumunu doğrula.
+- [ ] Paid Apps Agreement ve hesap doğrulama durumunu kontrol et.
+- [ ] Apple abonelik ürünleri ve RevenueCat eşleştirmesini tamamla.
+- [ ] Abonelikli iOS sürümünü Apple incelemesine gönder.
 
 ---
 
@@ -976,26 +946,20 @@ Gerçek kreşlerden kullanım verisi ve geri bildirim toplanacaktır.
 
   **TAMAMLANDI ✅**
 
-## Faz 10 — Store Yayını & Pilot **✅ TAMAMLANDI**
+## Faz 10 — Store Yayını ve Gerçek Kurumlara Geçiş
 
-**🟡 SIRADAKİ AŞAMA**
+**GERÇEK KURUMLARDA ONBOARDING DEVAM EDİYOR**
 
 ```txt
-Google Play yayını (Android)     ✅
-App Store submission (iOS)       ✅ 
-Apple abonelik altyapısı         🟡 kuruluyor
-Pilot kreşler
-     ↓
-Gerçek kullanım
-     ↓
-Geri bildirim
-     ↓
-Hata / UX düzeltmeleri
-     ↓
-İlk ücretli müşteriler
-     ↓
-Kreş sayısının artırılması
-```
+Google Play yayını (Android)        ✅ Yayında
+Gerçek kurumlarla çalışma            🟢 Başladı
+İlk kurum deneyimi                   ⚠️ Veli adaptasyonu nedeniyle durdu
+İkinci kurum kurulumu                🟡 Tamamlanma aşamasında
+Kurum içi eğitim ve veli katılımı    🔄 Devam ediyor
+Kullanım geri bildirimleri           🔄 Sürekli
+Ücretli devam ve abonelik            🎯 Takip edilecek
+Yeni kurum kazanımı                  🎯 Büyüme odağı
+Apple / iOS                          🟡 Ayrı süreç
 
 ---
 
@@ -1011,23 +975,23 @@ Ana hedef:
 
 ```txt
 
-1. Gerçek cihaz testlerini bitir
+1. İkinci kurum kurulumunu tamamla
         ↓
-2. Firebase Rules son kontrol
+2. Yönetici ve öğretmen eğitimini ver
         ↓
-3. RevenueCat / Google Play gerçek satın alma testi
+3. Velilerin uygulamaya katılımını sağla
         ↓
-4. Apple 2FA / Paid Apps Agreement sorununu çöz
+4. İlk haftalarda aktif kullanımı takip et
         ↓
-5. iOS abonelik altyapısını kur ve submit et
+5. Kullanım sorunlarını ve geri bildirimleri düzelt
         ↓
-6. Pilot kreşleri sisteme al
+6. Kurum onboarding sürecini standartlaştır
         ↓
-7. Gerçek kullanım verisi topla
+7. Kurumun ücretli devamını takip et
         ↓
-8. Hataları ve UX sorunlarını düzelt
+8. Yeni gerçek kurumlar kazan
         ↓
-9. İlk düzenli abonelikleri başlat
+9. Apple / iOS abonelik sürecini tamamla
         ↓
 10. Satış ve büyüme
 ```
@@ -1088,8 +1052,11 @@ Amaç; kreşin günlük operasyonundan veli iletişimine, doküman üretiminden 
 🟢 Google Play yayını
 🟢 App Store (iOS) — review'da
 🟡 Apple abonelik altyapısı
-🟢 Son gerçek cihaz testleri
-🟡 Pilot kurumlar
+🟢 Temel ürün ve modüller
+🟢 Gerçek kurumlarla başlangıç
+⚠️ İlk kurum veli adaptasyonu nedeniyle kullanımı durdurdu
+🟡 İkinci kurum kurulumu tamamlanıyor
+🟡 Kurum ve veli onboarding süreci
 ```
 
 **Yumurcak artık fikir veya prototip aşamasında değildir.**
