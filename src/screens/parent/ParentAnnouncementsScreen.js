@@ -40,10 +40,25 @@ function isImportant(item, t) {
   return item.onemli === true || item.important === true || title.includes('önem') || text.includes('önem');
 }
 
+function announcementDateText(value) {
+  if (!value) return '';
+  const raw = String(value).trim();
+  const isNumericTimestamp = /^\\d{10,13}$/.test(raw);
+  const date = isNumericTimestamp
+    ? new Date(raw.length === 10 ? Number(raw) * 1000 : Number(raw))
+    : new Date(raw);
+  if (Number.isNaN(date.getTime())) return raw;
+  return date.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+
 function timeTextOf(item) {
   const raw = item.createdAt || item.updatedAt || item.tarih;
   if (!raw) return '';
-  const date = typeof raw === 'number' ? new Date(raw) : new Date(String(raw));
+  const text = String(raw).trim();
+  const isNumericTimestamp = /^\\d{10,13}$/.test(text);
+  const date = isNumericTimestamp
+    ? new Date(text.length === 10 ? Number(text) * 1000 : Number(text))
+    : new Date(text);
   if (Number.isNaN(date.getTime())) return '';
   return date.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
 }
@@ -116,7 +131,7 @@ export default function ParentAnnouncementsScreen({ navigation }) {
             visible.map((item) => {
               const role = targetRoleOf(item);
               const isClass = role === 'sinif';
-              const dateText = item.tarih ? formatDisplayDate(item.tarih) : formatDisplayDate(item.createdAt || item.updatedAt || '');
+              const dateText = announcementDateText(item.tarih || item.createdAt || item.updatedAt || '');
               const timeText = timeTextOf(item);
               const important = isImportant(item, t);
 
@@ -159,7 +174,7 @@ export default function ParentAnnouncementsScreen({ navigation }) {
               <View style={local.modalDivider} />
               <Text style={local.modalMeta}>🏫 {labelOf(selectedAnnouncement, t)}</Text>
               {selectedAnnouncement.senderName ? <Text style={local.modalMeta}>👤 {selectedAnnouncement.senderName}</Text> : null}
-              <Text style={local.modalMeta}>📅 {formatDisplayDate(selectedAnnouncement.tarih || selectedAnnouncement.createdAt || selectedAnnouncement.updatedAt || '')} {timeTextOf(selectedAnnouncement)}</Text>
+              <Text style={local.modalMeta}>📅 {announcementDateText(selectedAnnouncement.tarih || selectedAnnouncement.createdAt || selectedAnnouncement.updatedAt || '')} {timeTextOf(selectedAnnouncement)}</Text>
               {isImportant(selectedAnnouncement, t) ? <Text style={local.modalImportant}>★ {t('parent.announcements.important')}</Text> : null}
             </ScrollView> : null}
           </View>
