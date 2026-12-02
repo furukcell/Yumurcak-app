@@ -19,7 +19,7 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
-import { ref, onValue, update, query, orderByChild, equalTo } from 'firebase/database';
+import { ref, onValue, update, push, query, orderByChild, equalTo } from 'firebase/database';
 import { database } from '../../config/firebase';
 import { useNavigation } from '@react-navigation/native';
 import { useAuth } from '../../context/AuthContext';
@@ -50,6 +50,7 @@ const DURUM_META = {
   bekliyor: { labelKey: 'admin.paymentList.pending', icon: '⏳', color: THEME.orange, bg: '#FFF3DF' },
   gecikti: { labelKey: 'admin.paymentList.late', icon: '❗', color: THEME.red, bg: '#FFE8EC' },
   yaklasan: { labelKey: 'admin.paymentList.upcoming', icon: '🔔', color: THEME.blue, bg: '#E8F0FF' },
+  kismi: { labelKey: 'admin.paymentList.partial', icon: '🟠', color: THEME.orange, bg: '#FFF3DF' },
 };
 
 function getMonthName(month) {
@@ -107,7 +108,7 @@ function monthTitle(key) {
 function normalizeDurum(item = {}) {
   const paymentStatus = getPaymentStatus(item);
   if (paymentStatus === 'odendi') return 'odendi';
-  if (paymentStatus === 'kismi') return 'bekliyor';
+  if (paymentStatus === 'kismi') return 'kismi';
   const v = String(item.durum || item.status || '').toLowerCase().trim();
   if (['odendi', 'ödendi', 'paid', 'tamamlandi', 'tamamlandı'].includes(v)) return 'odendi';
   if (['gecikti', 'geçti', 'late', 'overdue'].includes(v)) return 'gecikti';
@@ -181,6 +182,12 @@ export default function PaymentListScreen() {
   const [planModalId, setPlanModalId] = useState(null);
   const [planYeniTutar, setPlanYeniTutar] = useState('');
   const [planBusy, setPlanBusy] = useState(false);
+  const [tahsilatItem, setTahsilatItem] = useState(null);
+  const [tahsilatTutar, setTahsilatTutar] = useState('');
+  const [tahsilatTarih, setTahsilatTarih] = useState(todayKey());
+  const [tahsilatYontem, setTahsilatYontem] = useState('nakit');
+  const [tahsilatAciklama, setTahsilatAciklama] = useState('');
+  const [tahsilatBusy, setTahsilatBusy] = useState(false);
 
   useEffect(() => {
     let odemelerData = {};
@@ -318,20 +325,80 @@ export default function PaymentListScreen() {
     if (filter === 'gecikti') return stats.geciken;
     if (filter === 'yaklasan') return stats.yaklasan;
     if (filter === 'tum') return stats.ayKaydi;
+    if (filter === 'kismi') return stats.ayKaydi.filter((o) => o.tahsilatNumber > 0 && o.kalanTutarNumber > 0);
     return stats.ayKaydi.filter((o) => o.durum === filter);
   }, [filter, stats]);
 
   const seciliListe = useMemo(() => odemeler.filter((o) => secili[o.id] && o.durum !== 'odendi'), [odemeler, secili]);
 
+  function tahsilatAc(item) {
+    setTahsilatItem(item);
+    setTahsilatTutar(String(item.kalanTutarNumber || ''));
+    setTahsilatTarih(todayKey());
+    setTahsilatYontem('nakit');
+    setTahsilatAciklama('');
+  }
+
+  function tahsilatKapat() {
+    setTahsilatItem(null);
+    setTahsilatTutar('');
+    setTahsilatAciklama('');
+  }
+
+  async function tahsilatKaydet() {
+    if (!tahsilatItem || tahsilatBusy) return;
+    const amount = toNumber(tahsilatTutar);
+    const remaining = tahsilatItem.kalanTutarNumber;
+    if (!(amount > 0) || amount > remaining + 0.001) {
+      return Alert.alert('Geçersiz tutar', `Tahsilat 0 TL'den büyük ve kalan ${formatMoneyZero(remaining)} tutarını aşmamalı.`);
+    }
+    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(tahsilatTarih)) {
+      return Alert.alert('Geçersiz tarih', 'Tarihi YYYY-AA-GG biçiminde girin.');
+    }
+    setTahsilatBusy(true);
+    try {
+      const item = tahsilatItem;
+      const totalCollected = item.tahsilatNumber + amount;
+      const fullyPaid = totalCollected >= item.tutarNumber - 0.001;
+      const collectionId = push(ref(database, `odemeler/${item.id}/tahsilatlar`)).key;
+      const now = Date.now();
+      await update(ref(database, `odemeler/${item.id}`), {
+        [`tahsilatlar/${collectionId}`]: {
+          tutar: amount,
+          tarih: tahsilatTarih,
+          yontem: tahsilatYontem,
+          aciklama: tahsilatAciklama.trim(),
+          createdAt: now,
+          createdBy: kullanici?.uid || kullanici?.id || '',
+        },
+        tahsilatToplam: totalCollected,
+        tahsilatDurumu: fullyPaid ? 'tamamlandi' : 'kismi',
+        durum: fullyPaid ? 'odendi' : 'bekliyor',
+        status: fullyPaid ? 'odendi' : 'bekliyor',
+        odemeTarihi: fullyPaid ? tahsilatTarih : null,
+        updatedAt: now,
+      });
+      tahsilatKapat();
+    } catch (e) {
+      Alert.alert(t('common.error'), t('admin.paymentList.updateFailed'));
+    } finally {
+      setTahsilatBusy(false);
+    }
+  }
+
   async function odendiYap(item) {
-    if (!item?.id || busyId) return;
+    if (!item?.id || busyId || item.kalanTutarNumber <= 0) return;
     setBusyId(item.id);
     try {
+      const amount = item.kalanTutarNumber;
+      const collectionId = push(ref(database, `odemeler/${item.id}/tahsilatlar`)).key;
+      const today = todayKey();
+      const totalCollected = item.tahsilatNumber + amount;
       await update(ref(database, `odemeler/${item.id}`), {
-        durum: 'odendi',
-        status: 'odendi',
-        odemeTarihi: item.odemeTarihi || todayKey(),
-        updatedAt: Date.now(),
+        [`tahsilatlar/${collectionId}`]: { tutar: amount, tarih: today, yontem: 'diger', aciklama: 'Kalan tutar tek işlemle kapatıldı', createdAt: Date.now(), createdBy: kullanici?.uid || kullanici?.id || '' },
+        tahsilatToplam: totalCollected,
+        tahsilatDurumu: 'tamamlandi',
+        durum: 'odendi', status: 'odendi', odemeTarihi: today, updatedAt: Date.now(),
       });
     } catch (e) {
       Alert.alert(t('common.error'), t('admin.paymentList.updateFailed'));
@@ -453,7 +520,8 @@ export default function PaymentListScreen() {
   }
 
   const renderItem = ({ item }) => {
-    const meta = DURUM_META[item.durum] || DURUM_META.bekliyor;
+    const gosterilenDurum = item.tahsilatNumber > 0 && item.kalanTutarNumber > 0 ? 'kismi' : item.durum;
+    const meta = DURUM_META[gosterilenDurum] || DURUM_META.bekliyor;
     const busy = busyId === item.id;
     const plan = item.planId ? planMap[item.planId] : null;
     const secilebilir = secimModu && item.durum !== 'odendi';
@@ -505,6 +573,8 @@ export default function PaymentListScreen() {
             <View>
               <Text style={styles.infoLabel}>{t('admin.paymentList.amount')}</Text>
               <Text style={styles.tutar}>{formatMoney(item.tutar || item.amount)}</Text>
+              {item.tahsilatNumber > 0 ? <Text style={styles.collectionLine}>Tahsil: {formatMoneyZero(item.tahsilatNumber)}</Text> : null}
+              {item.kalanTutarNumber > 0 && item.tahsilatNumber > 0 ? <Text style={styles.remainingLine}>Kalan: {formatMoneyZero(item.kalanTutarNumber)}</Text> : null}
             </View>
             <View style={styles.infoRight}>
               <Text style={styles.infoLabel}>{item.odemeTarihi ? t('admin.paymentList.paymentDate') : t('admin.paymentList.dueDate')}</Text>
@@ -525,9 +595,14 @@ export default function PaymentListScreen() {
               </TouchableOpacity>
             ) : null}
             {item.durum !== 'odendi' ? (
-              <TouchableOpacity style={[styles.odendiBtn, busy && { opacity: 0.6 }]} onPress={() => odendiYap(item)} disabled={busy} activeOpacity={0.85}>
-                {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.odendiBtnText}>{t('admin.paymentList.markPaid')}</Text>}
-              </TouchableOpacity>
+              <>
+                <TouchableOpacity style={styles.collectionBtn} onPress={() => tahsilatAc(item)} activeOpacity={0.85}>
+                  <Text style={styles.collectionBtnText}>Tahsilat ekle</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={[styles.odendiBtn, busy && { opacity: 0.6 }]} onPress={() => odendiYap(item)} disabled={busy} activeOpacity={0.85}>
+                  {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.odendiBtnText}>Kalanı kapat</Text>}
+                </TouchableOpacity>
+              </>
             ) : null}
           </View>
         ) : null}
@@ -546,7 +621,7 @@ export default function PaymentListScreen() {
 
   const ayBasligi = seciliAy === 'all' ? t('admin.paymentList.allMonths') : monthTitle(seciliAy);
   const modalPlan = planModalId ? planMap[planModalId] : null;
-  const FILTERS = ['tum', 'bekliyor', 'gecikti', 'yaklasan', 'odendi'];
+  const FILTERS = ['tum', 'bekliyor', 'kismi', 'gecikti', 'yaklasan', 'odendi'];
 
   const listHeader = (
     <View>
@@ -673,6 +748,39 @@ export default function PaymentListScreen() {
         </View>
       ) : null}
 
+      <Modal visible={!!tahsilatItem} transparent animationType="fade" onRequestClose={tahsilatKapat}>
+        <KeyboardAvoidingView style={styles.modalBackdrop} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+          <View style={styles.modalCard}>
+            <Text style={styles.modalTitle}>Tahsilat ekle</Text>
+            {tahsilatItem ? (
+              <View style={styles.collectionSummary}>
+                <Text style={styles.collectionSummaryText}>Toplam borç: {formatMoneyZero(tahsilatItem.tutarNumber)}</Text>
+                <Text style={styles.collectionSummaryText}>Önceden tahsil edilen: {formatMoneyZero(tahsilatItem.tahsilatNumber)}</Text>
+                <Text style={styles.collectionSummaryText}>Kalan borç: {formatMoneyZero(tahsilatItem.kalanTutarNumber)}</Text>
+              </View>
+            ) : null}
+            <Text style={styles.modalLabel}>Tahsilat tutarı (₺)</Text>
+            <TextInput style={styles.modalInput} value={tahsilatTutar} onChangeText={setTahsilatTutar} keyboardType="decimal-pad" placeholder="Örn. 3000" />
+            <Text style={styles.modalLabel}>Tahsilat tarihi (YYYY-AA-GG)</Text>
+            <TextInput style={styles.modalInput} value={tahsilatTarih} onChangeText={setTahsilatTarih} maxLength={10} placeholder={todayKey()} />
+            <Text style={styles.modalLabel}>Ödeme yöntemi</Text>
+            <View style={styles.methodRow}>
+              {[['nakit', 'Nakit'], ['havale', 'Havale / EFT'], ['kart', 'Kart'], ['diger', 'Diğer']].map(([value, label]) => (
+                <TouchableOpacity key={value} style={[styles.methodChip, tahsilatYontem === value && styles.methodChipActive]} onPress={() => setTahsilatYontem(value)}>
+                  <Text style={[styles.methodChipText, tahsilatYontem === value && styles.methodChipTextActive]}>{label}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+            <Text style={styles.modalLabel}>Açıklama (isteğe bağlı)</Text>
+            <TextInput style={[styles.modalInput, styles.collectionNote]} value={tahsilatAciklama} onChangeText={setTahsilatAciklama} multiline placeholder="Açıklama" />
+            <TouchableOpacity style={[styles.modalPrimary, tahsilatBusy && { opacity: 0.6 }]} onPress={tahsilatKaydet} disabled={tahsilatBusy}>
+              {tahsilatBusy ? <ActivityIndicator color="#fff" /> : <Text style={styles.modalPrimaryText}>Tahsilatı kaydet</Text>}
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.modalClose} onPress={tahsilatKapat}><Text style={styles.modalCloseText}>Vazgeç</Text></TouchableOpacity>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
+
       <Modal visible={!!modalPlan} transparent animationType="fade" onRequestClose={planKapat}>
         <KeyboardAvoidingView style={styles.modalBackdrop} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <View style={styles.modalCard}>
@@ -772,6 +880,18 @@ const styles = StyleSheet.create({
   checkboxOn: { backgroundColor: THEME.primary, borderColor: THEME.primary },
   checkboxTick: { color: '#FFFFFF', fontSize: 20, fontWeight: '900' },
   planLine: { marginTop: 10, color: THEME.primaryDark, backgroundColor: THEME.primarySoft, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6, fontSize: 11, fontWeight: '800', overflow: 'hidden' },
+  collectionLine: { marginTop: 3, color: THEME.green, fontSize: 11, fontWeight: '800' },
+  remainingLine: { marginTop: 2, color: THEME.orange, fontSize: 11, fontWeight: '800' },
+  collectionBtn: { flex: 1, backgroundColor: '#E8F0FF', borderRadius: 13, paddingVertical: 11, alignItems: 'center' },
+  collectionBtnText: { color: THEME.blue, fontSize: 12, fontWeight: '900' },
+  collectionSummary: { backgroundColor: THEME.primarySoft, borderRadius: 12, padding: 12, marginTop: 12 },
+  collectionSummaryText: { color: THEME.text, fontSize: 12, fontWeight: '800', marginVertical: 2 },
+  methodRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
+  methodChip: { borderRadius: 12, paddingHorizontal: 10, paddingVertical: 9, backgroundColor: '#FAFAFF', borderWidth: 1, borderColor: THEME.border },
+  methodChipActive: { backgroundColor: THEME.primary, borderColor: THEME.primary },
+  methodChipText: { color: THEME.text, fontSize: 12, fontWeight: '800' },
+  methodChipTextActive: { color: '#FFFFFF' },
+  collectionNote: { minHeight: 72, textAlignVertical: 'top' },
   gunYazi: { fontSize: 11, fontWeight: '900', marginTop: 3 },
   planBtn: { backgroundColor: '#FFF3DF', borderRadius: 13, paddingVertical: 11, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center' },
   planBtnText: { color: THEME.orange, fontSize: 13, fontWeight: '900' },
