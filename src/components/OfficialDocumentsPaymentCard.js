@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Linking, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import * as Clipboard from 'expo-clipboard';
+import * as Print from 'expo-print';
 import { onValue, ref, set } from 'firebase/database';
 import { deleteObject, getDownloadURL, ref as storageRef, uploadBytes } from 'firebase/storage';
 import { database, storage } from '../config/firebase';
@@ -17,7 +18,9 @@ const isValidTurkishIban = (value) => {
   if (!/^TR\\d{24}$/.test(iban)) return false;
   const rearranged = iban.slice(4) + iban.slice(0, 4);
   const numeric = [...rearranged].map((char) => /[A-Z]/.test(char) ? String(char.charCodeAt(0) - 55) : char).join('');
-  return BigInt(numeric) % 97n === 1n;
+  let remainder = 0;
+  for (const digit of numeric) remainder = (remainder * 10 + Number(digit)) % 97;
+  return remainder === 1;
 };
 
 const DOCUMENT_TYPES = [
@@ -170,6 +173,7 @@ export default function OfficialDocumentsPaymentCard({ editable = false }) {
                 <Text style={styles.muted}>{documentTypeLabel}</Text>
               </View>
               <TouchableOpacity style={styles.primaryButtonCompact} onPress={() => Linking.openURL(data.belge.url)}><Text style={styles.primaryButtonText}>Belgeyi Aç</Text></TouchableOpacity>
+              <TouchableOpacity style={styles.smallButton} onPress={() => Print.printAsync({ uri: data.belge.url }).catch((error) => Alert.alert('Yazdırılamadı', error?.message || 'PDF yazdırılamadı.'))}><Text style={styles.smallButtonText}>Yazdır</Text></TouchableOpacity>
             </View>
           ) : <Text style={styles.muted}>Henüz resmî belge paylaşılmadı.</Text>}
 
