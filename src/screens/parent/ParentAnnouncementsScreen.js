@@ -3,7 +3,7 @@
 // Veli duyuruları - modern kartlı görünüm
 // ============================================================
 import React, { useMemo, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Modal, ScrollView } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { ScreenShell, EmptyState, LoadingScreen, useNodeList, useParentBase, THEME } from './parentShared';
 import { formatDisplayDate } from '../../utils/dateFormat';
@@ -54,7 +54,7 @@ export default function ParentAnnouncementsScreen({ navigation }) {
   
   const announcements = useNodeList('duyurular', kresId);
   const [filter, setFilter] = useState('all');
-  const [expandedId, setExpandedId] = useState(null);
+  const [selectedAnnouncement, setSelectedAnnouncement] = useState(null);
 
   const visible = useMemo(() => {
     return announcements
@@ -78,15 +78,11 @@ export default function ParentAnnouncementsScreen({ navigation }) {
       .sort((a, b) => Number(b.createdAt || b.tarih || 0) - Number(a.createdAt || a.tarih || 0));
   }, [announcements, kresId, sinifId, filter, t]);
 
-  const toggleAnnouncement = (item, expanded) => {
-    if (expanded) {
-      markAnnouncementViewed(item.id).catch((error) => {
-        console.warn('Duyuru görüntülenme kaydı oluşturulamadı:', error?.message || error);
-      });
-      setExpandedId(item.id);
-    } else {
-      setExpandedId(null);
-    }
+  const openAnnouncement = (item) => {
+    markAnnouncementViewed(item.id).catch((error) => {
+      console.warn('Duyuru görüntülenme kaydı oluşturulamadı:', error?.message || error);
+    });
+    setSelectedAnnouncement(item);
   };
 
   if (loading) return <LoadingScreen text={t('parent.announcements.loading')} />;
@@ -120,19 +116,18 @@ export default function ParentAnnouncementsScreen({ navigation }) {
             visible.map((item) => {
               const role = targetRoleOf(item);
               const isClass = role === 'sinif';
-              const expanded = expandedId === item.id;
               const dateText = item.tarih ? formatDisplayDate(item.tarih) : formatDisplayDate(item.createdAt || item.updatedAt || '');
               const timeText = timeTextOf(item);
               const important = isImportant(item, t);
 
               return (
-                <TouchableOpacity key={item.id} style={local.card} onPress={() => toggleAnnouncement(item, !expanded)} activeOpacity={0.88}>
+                <TouchableOpacity key={item.id} style={local.card} onPress={() => openAnnouncement(item)} activeOpacity={0.88}>
                   <View style={local.cardTopRow}>
                     <Text style={[local.typePill, isClass ? local.classPill : local.schoolPill]}>{isClass ? '👥 ' : '🏫 '}{labelOf(item, t)}</Text>
                     {important ? <Text style={local.importantPill}>★ {t('parent.announcements.important')}</Text> : null}
                   </View>
                   <Text style={local.title}>{titleOf(item, t)}</Text>
-                  <Text style={local.desc} numberOfLines={expanded ? 0 : 2}>{textOf(item)}</Text>
+                  <Text style={local.desc} numberOfLines={2}>{textOf(item)}</Text>
                   <View style={local.bottomRow}>
                     <View style={[local.dateIconBox, isClass ? local.classDateIcon : local.schoolDateIcon]}><Text style={local.dateIcon}>📅</Text></View>
                     <View style={{ flex: 1 }}>
@@ -141,8 +136,8 @@ export default function ParentAnnouncementsScreen({ navigation }) {
                       {item.senderName ? <Text style={local.timeText}>{item.senderName}</Text> : null}
                     </View>
                     <View style={[local.detailButton, isClass ? local.detailButtonBlue : local.detailButtonGreen]}>
-                      <Text style={[local.detailButtonText, isClass ? local.detailTextBlue : local.detailTextGreen]}>{expanded ? t('parent.announcements.close') : t('parent.announcements.seeDetails')}</Text>
-                      <Text style={[local.detailArrow, isClass ? local.detailTextBlue : local.detailTextGreen]}>{expanded ? '⌃' : '›'}</Text>
+                      <Text style={[local.detailButtonText, isClass ? local.detailTextBlue : local.detailTextGreen]}>{t('parent.announcements.seeDetails')}</Text>
+                      <Text style={[local.detailArrow, isClass ? local.detailTextBlue : local.detailTextGreen]}>›</Text>
                     </View>
                   </View>
                 </TouchableOpacity>
@@ -151,6 +146,25 @@ export default function ParentAnnouncementsScreen({ navigation }) {
           )}
         </>
       )}
+      <Modal visible={!!selectedAnnouncement} transparent animationType="slide" onRequestClose={() => setSelectedAnnouncement(null)}>
+        <View style={local.modalBackdrop}>
+          <View style={local.modalSheet}>
+            <View style={local.modalHeader}>
+              <Text style={local.modalEyebrow}>DUYURU DETAYI</Text>
+              <TouchableOpacity onPress={() => setSelectedAnnouncement(null)} style={local.modalClose}><Text style={local.modalCloseText}>✕</Text></TouchableOpacity>
+            </View>
+            {selectedAnnouncement ? <ScrollView showsVerticalScrollIndicator={false}>
+              <Text style={local.modalTitle}>{titleOf(selectedAnnouncement, t)}</Text>
+              <Text style={local.modalBody}>{textOf(selectedAnnouncement)}</Text>
+              <View style={local.modalDivider} />
+              <Text style={local.modalMeta}>🏫 {labelOf(selectedAnnouncement, t)}</Text>
+              {selectedAnnouncement.senderName ? <Text style={local.modalMeta}>👤 {selectedAnnouncement.senderName}</Text> : null}
+              <Text style={local.modalMeta}>📅 {formatDisplayDate(selectedAnnouncement.tarih || selectedAnnouncement.createdAt || selectedAnnouncement.updatedAt || '')} {timeTextOf(selectedAnnouncement)}</Text>
+              {isImportant(selectedAnnouncement, t) ? <Text style={local.modalImportant}>★ {t('parent.announcements.important')}</Text> : null}
+            </ScrollView> : null}
+          </View>
+        </View>
+      </Modal>
     </ScreenShell>
   );
 }
@@ -164,6 +178,17 @@ function FilterChip({ active, label, onPress }) {
 }
 
 const local = StyleSheet.create({
+  modalBackdrop: { flex: 1, backgroundColor: 'rgba(12,18,35,0.55)', justifyContent: 'flex-end' },
+  modalSheet: { maxHeight: '82%', backgroundColor: '#FFFFFF', borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 22, paddingBottom: 34 },
+  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 },
+  modalEyebrow: { color: '#1976F3', fontWeight: '900', fontSize: 12, letterSpacing: 1 },
+  modalClose: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#F1F4F8', alignItems: 'center', justifyContent: 'center' },
+  modalCloseText: { color: '#526071', fontWeight: '900', fontSize: 17 },
+  modalTitle: { color: THEME.text, fontWeight: '900', fontSize: 23, marginBottom: 14 },
+  modalBody: { color: THEME.text, fontSize: 16, lineHeight: 25, fontWeight: '500' },
+  modalDivider: { height: 1, backgroundColor: '#E8EDF3', marginVertical: 18 },
+  modalMeta: { color: THEME.muted, fontSize: 13, fontWeight: '700', marginBottom: 9 },
+  modalImportant: { alignSelf: 'flex-start', color: '#C92D4B', backgroundColor: '#FFE7EE', overflow: 'hidden', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 14, fontWeight: '900', marginTop: 6 },
   filterRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 14 },
   filterChip: { flexGrow: 1, backgroundColor: '#F7FCFF', borderWidth: 1, borderColor: '#BFE6FF', borderRadius: 18, paddingVertical: 11, paddingHorizontal: 12, alignItems: 'center' },
   filterChipActive: { backgroundColor: '#1976F3', borderColor: '#1976F3' },
