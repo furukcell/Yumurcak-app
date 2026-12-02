@@ -345,9 +345,9 @@ export default function TeacherAnnouncementsScreen() {
               <Text style={styles.modalMeta}>🏫 {getBadgeText(selectedAnnouncement)}</Text>
               <Text style={styles.modalMeta}>📅 {formatDate(selectedAnnouncement.tarih || selectedAnnouncement.createdAt || selectedAnnouncement.updatedAt || '')} {timeTextOf(selectedAnnouncement)}</Text>
               {selectedAnnouncement.senderName ? <Text style={styles.modalMeta}>👤 {selectedAnnouncement.senderName}</Text> : null}
-              <TouchableOpacity style={styles.readStatsButton} onPress={() => loadParentReadStats(selectedAnnouncement)} disabled={readStatsLoading}>
+              {classIdsOf(selectedAnnouncement).includes(String(currentClass?.id)) ? <TouchableOpacity style={styles.readStatsButton} onPress={() => loadParentReadStats(selectedAnnouncement)} disabled={readStatsLoading}>
                 {readStatsLoading ? <ActivityIndicator color="#FFF" /> : <Text style={styles.readStatsButtonText}>Velilerin görüntüleme durumunu gör</Text>}
-              </TouchableOpacity>
+              </TouchableOpacity> : null}
               {readStats ? <View style={styles.readStatsCard}>
                 <View style={styles.readStatsSummary}>
                   <View style={styles.readStat}><Text style={styles.readStatValue}>{readStats.hedeflenen}</Text><Text style={styles.readStatLabel}>Hedef veli</Text></View>
