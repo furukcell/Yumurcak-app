@@ -73,8 +73,22 @@ service firebase.storage {
       allow delete: if request.auth != null;
     }
 
+    // Platform tax / official documents: only the platform superadmin can upload or delete.
+    // Institution admins receive the Firebase download token through the role-protected RTDB node.
+    match /resmiBelgelerOdeme/{fileName} {
+      allow read: if request.auth != null
+        && request.auth.uid == 'K966myrwH1arMN0Wfl5FXJhc4T03';
+      allow create, update: if request.auth != null
+        && request.auth.uid == 'K966myrwH1arMN0Wfl5FXJhc4T03'
+        && request.resource != null
+        && request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType == 'application/pdf';
+      allow delete: if request.auth != null
+        && request.auth.uid == 'K966myrwH1arMN0Wfl5FXJhc4T03';
+    }
+
     match /{allPaths=**} {
-      allow read: if true;
+      allow read: if !allPaths.matches('resmiBelgelerOdeme/.*');
       allow write: if false;
     }
   }
