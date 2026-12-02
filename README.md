@@ -564,25 +564,9 @@ export const SUPPORT_EMAIL = '';
 
 # 🍎 App Store (iOS) Durumu
 
-Android uygulaması Google Play'de yayındadır. iOS yayın ve uygulama içi satın alma süreçleri Android'den ayrı yürütülür; aşağıdaki maddeler son bilinen proje notlarını yansıtır ve App Store Connect üzerinden güncel durum ayrıca doğrulanmalıdır.
+Android uygulaması Google Play'de yayındadır. iOS uygulamasının yayın ve abonelik durumu App Store Connect üzerinden yönetilir. Bu README'de tamamlanmış Apple adımları için ayrıca bir yapılacaklar listesi tutulmaz; güncel yayın bilgisi gerektiğinde App Store Connect esas alınır.
 
-```txt
-App Store Connect kaydı              ✅
-Bundle ID / SKU tanımlandı           ✅
-13-inch iPad screenshot'ları         ✅
-Primary Category (Business)          ✅
-1.0 build submit edildi              ✅ (Ready for Review)
-Version Release ayarı                Automatic (onay sonrası otomatik yayın)
-Paid Apps Agreement (Business →
-Agreements, Tax and Banking)         🟡 BEKLİYOR (2FA SMS kodu gelmiyor)
-Apple Subscriptions (RevenueCat
-entegrasyonu, Product ID eşleştirme) 🟡 YAPILACAK — bir sonraki version ile
-                                          birlikte submit edilecek
-```
-
-**Not:** İlk in-app purchase / subscription, App Store Connect kuralı gereği yeni bir app version ile birlikte submit edilmek zorunda. 1.0 zaten review'a gönderildiği için abonelik ürünleri **1.0.1 (veya sonraki) sürüm** ile birlikte eklenecek.
-
-**Bilinen engel:** Apple hesabına 2FA SMS kodu gelmiyor — Paid Apps Agreement onaylanamadığı için Apple ödemeleri (abonelikler) iOS tarafında henüz aktif değil. Çözülene kadar iOS sürümü ücretsiz özelliklerle yayında kalabilir, ödeme/abonelik ekranı yalnızca Android'de aktif tutulabilir.
+---
 
 ---
 
@@ -787,17 +771,9 @@ LanguageContext  ✅
 Dil tercihi saklama  ✅
 ```
 
-Sonraki adım:
+Dil desteği altyapısı projede yer alır. Türkçe ana kullanım dilidir; diğer dil kaynakları da projede bulunmaktadır.
 
-```txt
-Ekranların i18n anahtarlarına geçirilmesi
-        ↓
-Dil seçici
-        ↓
-Türkçe / İngilizce uçtan uca test
-```
-
-Dil sistemi tamamlandığında Yumurcak'ın uluslararası kullanıma uygun altyapısı güçlendirilmiş olacaktır.
+---
 
 ---
 
@@ -836,159 +812,76 @@ Bu iki deneyim birbirinden ayrı değerlendirilmelidir: İlk kurumun bırakma ne
 
 ---
 
-# ✅ Güncel Yapılacaklar
+# 📌 Gelecekte Değerlendirilebilecek Geliştirmeler
 
-Bu liste eski test/pilot hazırlık maddeleri yerine gerçek kurum onboarding'i ve ticari büyüme sürecini gösterir. Tamamlandığı doğrulanmayan işler açık bırakılmıştır.
+Şu anda açık bir yapılacaklar listesi bulunmamaktadır. Yeni geliştirmeler kurum geri bildirimleri ve iş ihtiyaçlarına göre ele alınacaktır.
 
-### İkinci kurumun devreye alınması
-
-- [ ] Kurum kurulumundaki eksik hesap ve sınıf tanımlarını tamamla.
-- [ ] Yönetici ve öğretmenlere kısa uygulama eğitimi ver.
-- [ ] Velilere indirme, giriş ve temel kullanım yönergesini ilet.
-- [ ] Velilerin uygulamaya giriş ve ilk kullanım durumunu kurumla birlikte takip et.
-- [ ] İlk hafta destek ve geri bildirim görüşmesi yap.
-- [ ] Günlük rapor, duyuru, galeri ve bildirim akışlarının kurumda kullanıldığını doğrula.
-
-### Ürün ve müşteri başarısı
-
-- [ ] Veli onboarding mesajı ve kısa kullanım kılavuzu hazırla.
-- [ ] Kurum yöneticisi için kurulum kontrol listesi hazırla.
-- [ ] Öğretmenler için temel kullanım anlatımı hazırla.
-- [ ] Kullanım bırakma riskini erken gösterecek kurum takip tablosu oluştur.
-- [ ] İlk kurumdan öğrenilen veli adaptasyonu sorunlarına yönelik iyileştirmeleri belirle.
-- [ ] Gerçek kullanım sırasında gelen hataları önceliklendirip düzelt.
-
-### Satış ve büyüme
-
-- [ ] İkinci kurumun aktif kullanıma geçişini tamamla.
-- [ ] Kurulum ve onboarding sürecini tekrarlanabilir standart hâle getir.
-- [ ] Yeni kurum görüşmelerini ve demo süreçlerini sürdür.
-- [ ] Ücretli devam kararını ve abonelik başlangıç tarihlerini kurum bazında takip et.
-
-### Apple / iOS — ayrı teknik ve ticari takip
-
-- [ ] App Store Connect'te uygulamanın güncel inceleme/yayın durumunu doğrula.
-- [ ] Paid Apps Agreement ve hesap doğrulama durumunu kontrol et.
-- [ ] Apple abonelik ürünleri ve RevenueCat eşleştirmesini tamamla.
-- [ ] Abonelikli iOS sürümünü Apple incelemesine gönder.
+İleride isteğe bağlı olarak değerlendirilebilecek fikirlerden biri, repoda bulunan **Yönetici Asistanı** çalışmasının ürüne entegre edilmesidir. Bu, şu an başlanmış veya taahhüt edilmiş bir iş değil; ihtiyaç oluştuğunda ele alınabilecek bir geliştirme fikridir.
 
 ---
 
-# 🗺️ Ürün Yol Haritası
+---
 
-## Faz 1 — Temel Platform
+# 🧩 Ürün Özellikleri ve Kapsam
 
-**TAMAMLANDI ✅**
+Yumurcak; kreş yönetimini, günlük çocuk takibini, kurum içi iletişimi ve veli bilgilendirmesini tek platformda birleştiren çok rollü bir SaaS ürünüdür. Mobil uygulama ve web yönetim paneli aynı Firebase altyapısını kullanır.
 
-* Firebase
-* Authentication
-* Roller
-* Admin
-* Öğretmen
-* Veli
-* Superadmin
-* Kurum yönetimi
+## Yönetim ve kurum operasyonları
+- Kurum, sınıf, çocuk, veli ve öğretmen yönetimi
+- Kullanıcı rolleri ve yetkilendirme
+- Dashboard ve kurum istatistikleri
+- Ödeme takibi, aidat tarifeleri ve tahsilat geçmişi
+- Abonelik durumu ve superadmin üzerinden kurum yönetimi
+- Kurum ayarları, tema ve yasal belgeler
 
-## Faz 2 — Günlük Takip
+## Öğretmen ve günlük takip
+- Günlük çocuk raporları, ruh hâli ve öğretmen notları
+- Yemek, uyku ve tuvalet takibi
+- Yoklama ve fiziksel gelişim kayıtları
+- Uyum süreci, gelişim değerlendirmeleri ve sınıf ortalamaları
+- Rozetler ve Haftanın Yıldızı
+- Ders programı ve öğretmen araçları
 
-**TAMAMLANDI ✅**
+## Veli deneyimi
+- Çocuğun günlük özeti ve gelişim bilgileri
+- Günlük rapor, yemek, uyku, tuvalet ve yoklama bilgileri
+- Duyuru, anket ve mesajlaşma
+- Fotoğraf/video galerisi
+- Ödeme bilgileri ve tahsilat geçmişi
+- Yemek listesi, ders programı ve PDF belgeleri
+- Bildirim merkezi
 
-* Günlük rapor
-* Yoklama
-* Yemek
-* Gelişim
-* Uyum
+## İletişim ve içerik
+- Kurum, sınıf ve hedef kitle bazlı duyurular
+- Duyuru görüntülenme takibi ve yönetici raporları
+- Anketler, mesajlaşma ve push bildirimleri
+- Kurum zili
+- Etkinlik ve yemek kütüphaneleri
 
-## Faz 3 — İletişim
+## Doküman ve medya
+- Yemek listesi, ders programı ve çeşitli kurum belgeleri için PDF üretimi
+- Belge şablonları, yayınlama ve arşivleme
+- Fotoğraf/video yükleme, görüntüleme ve medya optimizasyonu
+- Resmî belgeler ve banka ödeme bilgilerinin kurumlarla paylaşılması
 
-**TAMAMLANDI ✅**
+## Platform ve teknik altyapı
+- Android mobil uygulaması ve iOS uygulama süreci
+- React Native / Expo mobil uygulaması
+- React + Vite web yönetim paneli
+- Firebase Authentication, Realtime Database, Storage ve Cloud Functions
+- Rol ve kurum bazlı veri erişimi
+- RevenueCat ve Google Play Billing entegrasyonu (uygulama içi satın alma şu an gizli)
+- Türkçe arayüz ve çoklu dil altyapısı
+- AI günlük özet altyapısı
 
-* Duyuru
-* Anket
-* Mesajlaşma
-* Kurum Zili
-* Push notification
+## Ticari kullanım ve kurum onboarding
+- İlk 3 ay ücretsiz kullanım
+- Sonrasında öğrenci başına aylık 35 TL
+- Mevcut tahsilat yöntemi IBAN üzerinden EFT/havale
+- Ödeme onayı ve abonelik yönetimi superadmin tarafından yürütülür
+- Gerçek kurum kurulumu, kullanıcı eğitimi ve kullanım desteği
 
-## Faz 4 — Galeri
-
-**TAMAMLANDI ✅**
-
-* Fotoğraf
-* Video
-* Optimizasyon
-* Görüntüleme
-* Kaydetme
-* Otomatik temizlik
-
-## Faz 5 — Gelişim & Motivasyon
-
-**TAMAMLANDI ✅**
-
-* Fiziksel gelişim
-* Sınıf ortalaması
-* Uyum
-* Rozet
-* Haftanın Yıldızı
-
-## Faz 6 — Dökümanlar
-
-**TAMAMLANDI ✅**
-
-* Aylık yemek listesi
-* Ders programı
-* Liste / Takvim
-* Yayınlama
-* Yayından kaldırma
-* Geçen ayı kopyalama
-* Arşiv
-* PDF
-* Belge şablonları
-* Etkinlik kütüphanesi
-* Yemek kütüphanesi
-* Öğretmen verimlilik araçları
-
-## Faz 7 — Ticari Sistem
-
-**TAMAMLANDI ✅ (Android) / ✅ TAMAMLANDI (iOS)**
-
-* RevenueCat
-* Google Play abonelik
-* Pro entitlement
-* Paket sistemi
-* Apple In-App Purchase (kuruluyor)
-
-## Faz 8 — AI
-
-**TAMAMLANDI ✅**
-
-* AI günlük özet altyapısı
-
-## Faz 9 — Çoklu Dil
-
-* i18n altyapısı
-* Türkçe kaynaklar
-* İngilizce kaynaklar
-* Dil tercihi
-* Ekranların i18n sistemine geçirilmesi
-* Dil seçici
-* Uçtan uca dil testi
-
-  **TAMAMLANDI ✅**
-
-## Faz 10 — Store Yayını ve Gerçek Kurumlara Geçiş
-
-**GERÇEK KURUMLARDA ONBOARDING DEVAM EDİYOR**
-
-```txt
-Google Play yayını (Android)        ✅ Yayında
-Gerçek kurumlarla çalışma            🟢 Başladı
-İlk kurum deneyimi                   ⚠️ Veli adaptasyonu nedeniyle durdu
-İkinci kurum kurulumu                🟡 Tamamlanma aşamasında
-Kurum içi eğitim ve veli katılımı    🔄 Devam ediyor
-Kullanım geri bildirimleri           🔄 Sürekli
-Ücretli devam ve abonelik            🎯 Takip edilecek
-Yeni kurum kazanımı                  🎯 Büyüme odağı
-Apple / iOS                          🟡 Ayrı süreç
+---
 
 ---
 
@@ -1000,30 +893,9 @@ Ana hedef:
 
 > **Yumurcak'ı gerçek kreşlerde düzenli kullanılan, para kazanan ve ölçeklenebilir bir SaaS ürününe dönüştürmek.**
 
-Öncelik sırası:
+Yumurcak'ın mevcut odağı, gerçek kurumlarda düzenli ve verimli kullanımın sürmesini sağlamak; kurum ve veli geri bildirimlerini değerlendirerek ürünü geliştirmek ve yeni kurumlara ulaşmaktır. Şu an için açık bir geliştirme veya operasyon yapılacaklar listesi bulunmamaktadır.
 
-```txt
-
-1. İkinci kurum kurulumunu tamamla
-        ↓
-2. Yönetici ve öğretmen eğitimini ver
-        ↓
-3. Velilerin uygulamaya katılımını sağla
-        ↓
-4. İlk haftalarda aktif kullanımı takip et
-        ↓
-5. Kullanım sorunlarını ve geri bildirimleri düzelt
-        ↓
-6. Kurum onboarding sürecini standartlaştır
-        ↓
-7. Kurumun ücretli devamını takip et
-        ↓
-8. Yeni gerçek kurumlar kazan
-        ↓
-9. Apple / iOS abonelik sürecini tamamla
-        ↓
-10. Satış ve büyüme
-```
+---
 
 ---
 
