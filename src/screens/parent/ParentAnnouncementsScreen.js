@@ -13,6 +13,12 @@ function targetRoleOf(item) {
   return item.targetRole || item.hedefRol || item.hedefTipi || 'all';
 }
 
+function classIdsOf(item) {
+  const raw = item.sinifIds || item.classIds || [];
+  const values = Array.isArray(raw) ? raw : (raw && typeof raw === 'object' ? Object.keys(raw).filter((key) => raw[key]) : []);
+  return [...new Set([...values, item.sinifId, item.classId].filter(Boolean).map(String))];
+}
+
 function labelOf(item, t) {
   const role = targetRoleOf(item);
   if (role === 'sinif') return t('parent.announcements.classAnnouncement');
@@ -56,10 +62,12 @@ export default function ParentAnnouncementsScreen({ navigation }) {
       .filter((item) => !kresId || !item.kresId || item.kresId === kresId)
       .filter((item) => {
         const targetRole = targetRoleOf(item);
+        const classIds = classIdsOf(item);
+        const classMatches = classIds.length === 0 || (!!sinifId && classIds.includes(String(sinifId)));
         if (targetRole === 'ogretmen') return false;
-        if (targetRole === 'veli') return !item.sinifId || (!!sinifId && item.sinifId === sinifId);
-        if (targetRole === 'sinif') return !!sinifId && item.sinifId === sinifId;
-        return !item.sinifId || item.sinifId === sinifId;
+        if (targetRole === 'veli') return classMatches;
+        if (targetRole === 'sinif') return !!sinifId && classMatches;
+        return classMatches;
       })
       .filter((item) => {
         if (filter === 'class') return targetRoleOf(item) === 'sinif';
