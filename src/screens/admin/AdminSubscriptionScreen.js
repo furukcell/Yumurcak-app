@@ -3,6 +3,7 @@
 // Öğrenci sayısına göre abonelik / ödeme / promosyon ekranı
 // ============================================================
 import i18n from '../../i18n';
+import OfficialDocumentsPaymentCard from '../../components/OfficialDocumentsPaymentCard';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
@@ -524,6 +525,7 @@ export default function AdminSubscriptionScreen() {
           </View>
         ) : null}
 
+        <OfficialDocumentsPaymentCard editable={false} />
       </ScrollView>
      </KeyboardAvoidingView>
     </SafeAreaView>
