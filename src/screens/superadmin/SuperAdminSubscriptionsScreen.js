@@ -4,6 +4,7 @@
 // manuel/IBAN abonelik tanımlama (Google Play dışı satış)
 // ============================================================
 import React, { useEffect, useMemo, useState } from 'react';
+import OfficialDocumentsPaymentCard from '../../components/OfficialDocumentsPaymentCard';
 import {
   ActivityIndicator,
   Alert,
@@ -320,6 +321,8 @@ export default function SuperAdminSubscriptionsScreen({ navigation }) {
         <Text style={styles.heroTitle}>Abonelik Yönetimi</Text>
         <Text style={styles.heroDesc}>Tüm kreşlerin abonelik durumu — Google Play ve Manuel/IBAN</Text>
       </View>
+
+      <OfficialDocumentsPaymentCard editable />
 
       <View style={styles.tabRow}>
         <TouchableOpacity
