@@ -31,8 +31,8 @@
       "allowBackup": false,
       "versionCode": 31,
       "googleServicesFile": "./google-services.json",
-      "compileSdkVersion": 35,
-      "targetSdkVersion": 35,
+      "compileSdkVersion": 36,
+      "targetSdkVersion": 36,
       "minSdkVersion": 24,
       "adaptiveIcon": {
         "foregroundImage": "./icon.png",
