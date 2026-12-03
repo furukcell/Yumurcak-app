@@ -1137,6 +1137,89 @@ exports.getAnnouncementReadStats = functions.region('europe-west1').https.onCall
   const visibleRecipients = callerRole === 'ogretmen' ? recipients.filter((item) => item.rol === 'veli') : recipients;
   return { announcementId, hedeflenen: visibleRecipients.length, goruntulenen: visibleRecipients.filter((item) => item.goruldu).length, goruntulenmeyen: visibleRecipients.filter((item) => !item.goruldu).length, recipients: visibleRecipients };
 });
+
+// Kurum bazlı uygulama açılışı ve aktif kullanım özeti.
+// Ham kullanım loglarını istemciye açmadan Admin SDK ile kurum kapsamında toplar.
+exports.getInstitutionAppUsageStats = functions.region('europe-west1').https.onCall(async (data, context) => {
+  if (!context.auth) throw new functions.https.HttpsError('unauthenticated', 'Giriş yapmalısınız.');
+
+  const db = admin.database();
+  const resolved = await resolveUserByAuthUid(db, context.auth.uid);
+  if (!resolved || !resolved.user) {
+    throw new functions.https.HttpsError('permission-denied', 'Kullanıcı hesabınız doğrulanamadı.');
+  }
+
+  const caller = resolved.user;
+  const role = normalizeRole(caller.rol);
+  if (!['yonetici', 'superadmin'].includes(role)) {
+    throw new functions.https.HttpsError('permission-denied', 'Bu raporu görüntüleme yetkiniz yok.');
+  }
+
+  const requestedKresId = String(data && data.kresId || '').trim();
+  const kresId = role === 'superadmin' ? (requestedKresId || String(caller.kresId || '')) : String(caller.kresId || '');
+  if (!kresId) throw new functions.https.HttpsError('invalid-argument', 'Kurum bilgisi bulunamadı.');
+  if (role !== 'superadmin' && requestedKresId && requestedKresId !== kresId) {
+    throw new functions.https.HttpsError('permission-denied', 'Başka bir kurumun kullanım verilerine erişemezsiniz.');
+  }
+
+  const now = Date.now();
+  // Türkiye yerel gün başlangıcı (UTC+3).
+  const turkeyNow = new Date(now + 3 * 60 * 60 * 1000);
+  turkeyNow.setUTCHours(0, 0, 0, 0);
+  const todayStart = turkeyNow.getTime() - 3 * 60 * 60 * 1000;
+  const sevenDaysStart = now - 7 * 24 * 60 * 60 * 1000;
+  const thirtyDaysStart = now - 30 * 24 * 60 * 60 * 1000;
+
+  const [logsSnap, usersSnap] = await Promise.all([
+    db.ref('hataLoglari/kullanimLoglari').orderByChild('kresId').equalTo(kresId).once('value'),
+    db.ref('kullanicilar').orderByChild('kresId').equalTo(kresId).once('value'),
+  ]);
+
+  let totalActiveUsers = 0;
+  usersSnap.forEach((child) => {
+    const user = child.val() || {};
+    if (user.aktif !== false && ['veli', 'ogretmen'].includes(normalizeRole(user.rol))) totalActiveUsers += 1;
+  });
+
+  const periods = {
+    daily: { start: todayStart, opens: 0, userIds: new Set() },
+    sevenDays: { start: sevenDaysStart, opens: 0, userIds: new Set() },
+    thirtyDays: { start: thirtyDaysStart, opens: 0, userIds: new Set() },
+  };
+
+  logsSnap.forEach((child) => {
+    const log = child.val() || {};
+    if (log.action !== 'app_open') return;
+    const time = Number(log.timestamp || 0);
+    const userId = String(log.kullaniciId || '');
+    if (!time || !userId || time > now) return;
+    Object.values(periods).forEach((period) => {
+      if (time >= period.start) {
+        period.opens += 1;
+        period.userIds.add(userId);
+      }
+    });
+  });
+
+  const summarize = (period) => {
+    const uniqueUsers = period.userIds.size;
+    return {
+      opens: period.opens,
+      uniqueUsers,
+      totalUsers: totalActiveUsers,
+      rate: totalActiveUsers ? Math.round((uniqueUsers / totalActiveUsers) * 100) : 0,
+    };
+  };
+
+  return {
+    kresId,
+    generatedAt: now,
+    daily: summarize(periods.daily),
+    sevenDays: summarize(periods.sevenDays),
+    thirtyDays: summarize(periods.thirtyDays),
+  };
+});
+
 exports.createNotificationOnAnnouncementCreate = functions
   .region('europe-west1')
   .database
