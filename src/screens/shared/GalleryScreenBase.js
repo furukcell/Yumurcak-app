@@ -992,6 +992,22 @@ export default function GalleryScreenBase({ mode = 'parent', navigation }) {
     }
   }
 
+  function confirmRemoveMedia(item) {
+    Alert.alert(
+      'Medyayı sil',
+      'Bu fotoğrafı veya videoyu silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.',
+      [
+        { text: 'Vazgeç', style: 'cancel' },
+        {
+          text: 'Evet, sil',
+          style: 'destructive',
+          onPress: () => removeMedia(item, true),
+        },
+      ],
+      { cancelable: true }
+    );
+  }
+
   async function removeMedia(item, showAlert = true) {
     try {
       const mediaItems = normalizeMediaItems(item);
@@ -1193,7 +1209,7 @@ export default function GalleryScreenBase({ mode = 'parent', navigation }) {
                 <Text style={styles.mediaMeta}>{t('shared.gallery.uploadedByLabel')}: {item.yukleyenAd || getUserName(users[item.yukleyenId])}</Text>
                 <Text style={styles.mediaMeta}>{t('parent.gallery.uploaded')}: {formatDateTime(item.createdAt)}</Text>
                 <View style={styles.actionRow}><Text style={styles.remainingBadge}>⏳ {remainingText(item.expiresAt, now)}</Text><TouchableOpacity style={styles.openButton} onPress={() => openViewer(item, 0)}><Text style={styles.openButtonText}>{t('parent.gallery.open')}</Text></TouchableOpacity></View>
-                {canUpload ? <TouchableOpacity style={styles.deleteButton} onPress={() => removeMedia(item, true)}><Text style={styles.deleteButtonText}>{t('shared.gallery.delete')}</Text></TouchableOpacity> : null}
+                {canUpload ? <TouchableOpacity style={styles.deleteButton} onPress={() => confirmRemoveMedia(item)}><Text style={styles.deleteButtonText}>{t('shared.gallery.delete')}</Text></TouchableOpacity> : null}
               </View>
             </View>
           );
