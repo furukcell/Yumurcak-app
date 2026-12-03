@@ -90,7 +90,9 @@ export default function RootNavigator() {
 
   const classThemeSinifId = activeRole === ROLLER.OGRETMEN
     ? (teacherSelectedSinifId || userSinifId || resolvedSinifId || null)
-    : (userSinifId || resolvedSinifId || null);
+    : activeRole === ROLLER.VELI
+      ? (resolvedSinifId || userSinifId || null)
+      : (userSinifId || resolvedSinifId || null);
 
   useEffect(() => {
     if (!kullanici || role === ROLLER.SUPERADMIN || !kresId) {
@@ -133,7 +135,12 @@ export default function RootNavigator() {
   useEffect(() => {
     setResolvedSinifId(null);
 
-    if (!kullanici || !userId || userSinifId || !kresId) {
+    if (
+      !kullanici ||
+      !userId ||
+      !kresId ||
+      (userSinifId && activeRole !== ROLLER.VELI)
+    ) {
       return undefined;
     }
 
