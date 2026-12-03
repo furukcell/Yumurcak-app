@@ -18,7 +18,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { KeyboardStickyView } from 'react-native-keyboard-controller';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import {
   endBefore,
   get,
@@ -296,6 +296,11 @@ export default function MessageDetailScreen() {
   };
 
   return (
+    <KeyboardAvoidingView
+      style={styles.keyboardAvoiding}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={0}
+    >
     <View style={[styles.safeArea, { paddingTop: insets.top }]}>
         <View style={styles.header}>
           <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()} activeOpacity={0.75}>
@@ -397,10 +402,7 @@ export default function MessageDetailScreen() {
             )}
         </View>
 
-        <KeyboardStickyView
-          offset={{ closed: 0, opened: 0 }}
-        >
-          <View style={[styles.inputOuter, { paddingBottom: insets.bottom }]} pointerEvents="box-none">
+        <View style={[styles.inputOuter, { paddingBottom: Platform.OS === 'ios' ? insets.bottom : 8 }]} pointerEvents="box-none">
             <View style={styles.inputBar}>
               <TouchableOpacity style={styles.inputTouchable} activeOpacity={1} onPress={focusInput}>
                 <TextInput
@@ -428,9 +430,9 @@ export default function MessageDetailScreen() {
                 {sending ? <ActivityIndicator color="#FFF" /> : <Text style={styles.sendText}>Gönder</Text>}
               </TouchableOpacity>
             </View>
-          </View>
-        </KeyboardStickyView>
+        </View>
     </View>
+    </KeyboardAvoidingView>
   );
 }
 
