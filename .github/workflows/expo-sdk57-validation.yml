@@ -40,3 +40,26 @@ jobs:
         run: npm install --legacy-peer-deps
       - name: Generate iOS native project
         run: npx expo prebuild --platform ios --no-install
+
+  android-debug-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.13.0
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps
+      - name: Generate Android native project
+        run: npx expo prebuild --platform android --no-install
+      - name: Compile Android debug app
+        run: cd android && ./gradlew :app:assembleDebug
