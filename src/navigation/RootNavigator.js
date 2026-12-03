@@ -25,6 +25,7 @@ export default function RootNavigator() {
   const [subscription, setSubscription] = useState(null);
   const [subscriptionKresId, setSubscriptionKresId] = useState(undefined);
   const [resolvedSinifId, setResolvedSinifId] = useState(null);
+  const [teacherSelectedSinifId, setTeacherSelectedSinifId] = useState(null);
   const [selectedPanelRole, setSelectedPanelRole] = useState(null);
   const [panelPreferenceLoaded, setPanelPreferenceLoaded] = useState(false);
 
@@ -71,7 +72,25 @@ export default function RootNavigator() {
     if (userId) set(ref(database, `kullanicilar/${userId}/sonAktifPanel`), panelRole).catch(() => {});
   };
   const userSinifId = kullanici?.sinifId || null;
-  const classThemeSinifId = userSinifId || resolvedSinifId || null;
+
+  // Öğretmen panelinde tema, öğretmenin gerçekten seçtiği sınıfa uygulanmalı.
+  // useTeacherData bu tercihi sonAktifSinifId alanında saklıyor.
+  useEffect(() => {
+    if (!userId || activeRole !== ROLLER.OGRETMEN) {
+      setTeacherSelectedSinifId(null);
+      return undefined;
+    }
+
+    return onValue(
+      ref(database, `kullanicilar/${userId}/sonAktifSinifId`),
+      (snap) => setTeacherSelectedSinifId(snap.val() ? String(snap.val()) : null),
+      () => setTeacherSelectedSinifId(null)
+    );
+  }, [userId, activeRole]);
+
+  const classThemeSinifId = activeRole === ROLLER.OGRETMEN
+    ? (teacherSelectedSinifId || userSinifId || resolvedSinifId || null)
+    : (userSinifId || resolvedSinifId || null);
 
   useEffect(() => {
     if (!kullanici || role === ROLLER.SUPERADMIN || !kresId) {
@@ -157,14 +176,19 @@ export default function RootNavigator() {
 
           Object.values(data).some((item) => {
             const child = item || {};
-            const veliIds = Array.isArray(child.veliIds) ? child.veliIds.map(String) : [];
+            const veliIds = Array.isArray(child.veliIds)
+              ? child.veliIds
+              : (child.veliIds && typeof child.veliIds === 'object' ? Object.values(child.veliIds) : []);
             const matches =
-              veliIds.includes(String(userId)) ||
+              veliIds.map(String).includes(String(userId)) ||
               String(child.veliId || '') === String(userId) ||
               String(child.parentId || '') === String(userId);
 
-            if (matches && child.sinifId) {
-              nextSinifId = child.sinifId;
+            // Veli panelinin sınıf çözümlemesi parentShared ile aynı alanları
+            // desteklemeli; bazı çocuk kayıtlarında classId kullanılıyor.
+            const childSinifId = child.sinifId || child.classId;
+            if (matches && childSinifId) {
+              nextSinifId = String(childSinifId);
               return true;
             }
 
