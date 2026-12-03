@@ -24,7 +24,8 @@ export default function ThemePatternBackground({ opacity }) {
 const styles = StyleSheet.create({
   wrap: {
     ...StyleSheet.absoluteFillObject,
-    zIndex: 0,
+    zIndex: 1,
+    elevation: 1,
   },
   image: {
     opacity: 0.85,
