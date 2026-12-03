@@ -1192,7 +1192,7 @@ exports.getInstitutionAppUsageStats = functions.region('europe-west1').https.onC
     if (log.action !== 'app_open') return;
     const time = Number(log.timestamp || 0);
     const userId = String(log.kullaniciId || '');
-    if (!time || !userId || time > now) return;
+    if (!time || !userId || time > now || !['veli', 'ogretmen'].includes(normalizeRole(log.rol))) return;
     Object.values(periods).forEach((period) => {
       if (time >= period.start) {
         period.opens += 1;
