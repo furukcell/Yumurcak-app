@@ -438,6 +438,7 @@ export default function MessageDetailScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  keyboardAvoiding: { flex: 1 },
   safeArea: { flex: 1, backgroundColor: THEME.bg },
   header: {
     paddingHorizontal: 14,
