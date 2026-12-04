@@ -41,8 +41,8 @@ function syncTheme(theme) {
 function createStyles(theme) {
   const t = theme || THEME;
   return StyleSheet.create({
-    safeArea: { flex: 1, backgroundColor: t.bg },
-    screen: { flex: 1, backgroundColor: 'transparent' },
+    safeArea: { flex: 1, position: 'relative', backgroundColor: t.bg },
+    screen: { flex: 1, zIndex: 1, elevation: 1, backgroundColor: 'transparent' },
     scrollContent: { paddingHorizontal: 16, paddingTop: 12 },
     header: { minHeight: 64, paddingHorizontal: 16, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', backgroundColor: t.card, borderBottomWidth: 1, borderBottomColor: t.border },
     backButton: { minWidth: 72, flexDirection: 'row', alignItems: 'center', paddingVertical: 8 },
