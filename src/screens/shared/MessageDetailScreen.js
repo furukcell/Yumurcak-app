@@ -11,6 +11,7 @@ import {
   ActivityIndicator,
   Alert,
   FlatList,
+  Keyboard,
   Platform,
   StyleSheet,
   Text,
@@ -61,6 +62,14 @@ export default function MessageDetailScreen() {
   const route = useRoute();
   const { kullanici } = useAuth();
   const insets = useSafeAreaInsets();
+
+  useEffect(() => {
+    const eventName = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const sub = Keyboard.addListener(eventName, () => {
+      setTimeout(() => listRef.current?.scrollToEnd?.({ animated: true }), 120);
+    });
+    return () => sub.remove();
+  }, []);
 
   const currentUserId = kullanici?.uid || kullanici?.id;
   const currentRole = kullanici?.rol || 'kullanici';
@@ -298,7 +307,7 @@ export default function MessageDetailScreen() {
   return (
     <KeyboardAvoidingView
       style={styles.keyboardAvoiding}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      behavior="padding"
       keyboardVerticalOffset={0}
     >
     <View style={[styles.safeArea, { paddingTop: insets.top }]}>
@@ -402,7 +411,7 @@ export default function MessageDetailScreen() {
             )}
         </View>
 
-        <View style={[styles.inputOuter, { paddingBottom: Platform.OS === 'ios' ? insets.bottom : 8 }]} pointerEvents="box-none">
+        <View style={[styles.inputOuter, { paddingBottom: Math.max(insets.bottom, 8) }]} pointerEvents="box-none">
             <View style={styles.inputBar}>
               <TouchableOpacity style={styles.inputTouchable} activeOpacity={1} onPress={focusInput}>
                 <TextInput
