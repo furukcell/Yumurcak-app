@@ -2,11 +2,11 @@
 // YUMURCAK — LoginScreen.js
 // FAZ 1: Yeni profesyonel giriş ekranı + keyboard düzeltmesi
 // Firebase Auth + eski RTDB login fallback korunmuştur
-// + Giriş ekranında dil seçici (ilk açılışta otomatik açılır)
+// + Giriş ekranında manuel dil seçici
 // + Ekran metinleri i18n ('auth' namespace) üzerinden geliyor
 // ============================================================
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import {
   View,
   Text,
@@ -25,12 +25,10 @@ import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useTranslation } from 'react-i18next';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { get, ref } from 'firebase/database';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Updates from 'expo-updates';
 import { auth, database } from '../../config/firebase';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { LANGUAGE_STORAGE_KEY } from '../../i18n';
 import {
   usernameToEmail,
   findUserIdByAuthUid,
@@ -77,21 +75,6 @@ export default function LoginScreen({ navigation }) {
 
   const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [changingLang, setChangingLang] = useState(false);
-
-  // İlk kurulumda (daha önce hiç dil seçilmemişse) çekmeceyi otomatik aç
-  useEffect(() => {
-    let cancelled = false;
-    AsyncStorage.getItem(LANGUAGE_STORAGE_KEY)
-      .then((stored) => {
-        if (!cancelled && !stored) {
-          setLangMenuOpen(true);
-        }
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   const handleChangeLanguage = async (lng) => {
     if (lng === language || changingLang) {
