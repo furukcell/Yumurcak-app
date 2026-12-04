@@ -3,7 +3,7 @@
 // Günlük ve aylık yemek listesi görünümü
 // ============================================================
 import React, { useMemo, useState } from 'react';
-import { View, Text, TouchableOpacity, Image } from 'react-native';
+import { View, Text, TouchableOpacity, Image, Modal, Pressable } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { ScreenShell, EmptyState, LoadingScreen, useNodeList, useParentBase, styles, THEME } from './parentShared';
 import { formatDisplayDate } from '../../utils/dateFormat';
@@ -85,6 +85,7 @@ export default function ParentMealsScreen({ navigation }) {
   const { loading, selectedChild, kresId, sinifId } = useParentBase();
   const meals = useNodeList('yemekListeleri', kresId);
   const [tab, setTab] = useState('today');
+  const [selectedPhoto, setSelectedPhoto] = useState(null);
 
   const currentMonthKey = useMemo(() => getCurrentMonthKey(), []);
 
@@ -184,6 +185,15 @@ export default function ParentMealsScreen({ navigation }) {
           ) : null}
         </>
       )}
+      <Modal visible={!!selectedPhoto} transparent animationType="fade" statusBarTranslucent onRequestClose={() => setSelectedPhoto(null)}>
+        <Pressable style={localStyles.photoViewerBackdrop} onPress={() => setSelectedPhoto(null)}>
+          <TouchableOpacity style={localStyles.photoViewerClose} onPress={() => setSelectedPhoto(null)} activeOpacity={0.8}>
+            <Text style={localStyles.photoViewerCloseText}>✕</Text>
+          </TouchableOpacity>
+          {selectedPhoto ? <Image source={{ uri: selectedPhoto }} style={localStyles.photoViewerImage} resizeMode="contain" /> : null}
+          <Text style={localStyles.photoViewerHint}>{t('common.close')}</Text>
+        </Pressable>
+      </Modal>
     </ScreenShell>
   );
 }
@@ -199,14 +209,14 @@ function MealCard({ item, t }) {
       </Text>
       <Text style={[styles.cardTitle, { marginTop: 8 }]}>{item.baslik || t('parent.mealCard.defaultTitle')}</Text>
       <Text style={styles.cardText}>📅 {formatDisplayDate(item.tarih || item.baslangicTarihi)}</Text>
-      {renderMeal(t('parent.mealCard.mealName.kahvalti'), '🥐', ogunler.kahvalti)}
-      {renderMeal(t('parent.mealCard.mealName.ogle'), '🍲', ogunler.ogle)}
-      {renderMeal(t('parent.mealCard.mealName.araOgun'), '🍎', ogunler.araOgun)}
+      {renderMeal(t('parent.mealCard.mealName.kahvalti'), '🥐', ogunler.kahvalti, setSelectedPhoto)}
+      {renderMeal(t('parent.mealCard.mealName.ogle'), '🍲', ogunler.ogle, setSelectedPhoto)}
+      {renderMeal(t('parent.mealCard.mealName.araOgun'), '🍎', ogunler.araOgun, setSelectedPhoto)}
     </View>
   );
 }
 
-function renderMeal(label, icon, value) {
+function renderMeal(label, icon, value, onPhotoPress) {
   const text = getMealText(value);
   const fotoUrl = getMealPhoto(value);
 
@@ -215,7 +225,7 @@ function renderMeal(label, icon, value) {
   return (
     <View style={localStyles.mealItem}>
       {text ? <Text style={styles.cardText}>{icon} {label}: {text}</Text> : <Text style={styles.cardText}>{icon} {label}</Text>}
-      {fotoUrl ? <Image source={{ uri: fotoUrl }} style={localStyles.mealPhoto} /> : null}
+      {fotoUrl ? <TouchableOpacity activeOpacity={0.85} onPress={() => onPhotoPress(fotoUrl)}><Image source={{ uri: fotoUrl }} style={localStyles.mealPhoto} /></TouchableOpacity> : null}
     </View>
   );
 }
@@ -271,4 +281,9 @@ const localStyles = {
     marginTop: 8,
     backgroundColor: THEME.bg,
   },
+  photoViewerBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.94)', justifyContent: 'center', alignItems: 'center', padding: 18 },
+  photoViewerImage: { width: '100%', height: '82%' },
+  photoViewerClose: { position: 'absolute', top: 48, right: 22, zIndex: 2, width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' },
+  photoViewerCloseText: { color: '#FFF', fontSize: 24, fontWeight: '800' },
+  photoViewerHint: { color: '#FFF', marginTop: 12, fontSize: 12, opacity: 0.7 },
 };
