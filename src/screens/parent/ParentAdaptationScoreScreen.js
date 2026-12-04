@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, SafeAreaView, Platform, StatusBar } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useNodeList, useParentBase, LoadingScreen, EmptyState } from './parentShared';
+import ThemePatternBackground from '../../components/ThemePatternBackground';
 import { bugunKey, tarihTr, uyumEmoji, uyumGunNo, uyumGorunurMu, uyumKalanGun, uyumOzet, uyumYazi, UYUM_GUN } from '../../utils/uyum';
 
 const GREEN = '#18A957';
@@ -44,6 +45,7 @@ export default function ParentAdaptationScoreScreen({ navigation }) {
 
   return (
     <SafeAreaView style={styles.safeArea}>
+      <ThemePatternBackground />
       <ScrollView style={styles.screen} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <TouchableOpacity style={styles.back} onPress={() => navigation.goBack()}><Text style={styles.backText}>‹</Text></TouchableOpacity>
@@ -132,7 +134,7 @@ export default function ParentAdaptationScoreScreen({ navigation }) {
 }
 
 function EmptyWrap({ title, desc }) {
-  return <SafeAreaView style={styles.safeArea}><View style={styles.empty}><Text style={styles.emptyIcon}>🌱</Text><Text style={styles.emptyTitle}>{title}</Text><Text style={styles.emptyDesc}>{desc}</Text></View></SafeAreaView>;
+  return <SafeAreaView style={styles.safeArea}><ThemePatternBackground /><View style={styles.empty}><Text style={styles.emptyIcon}>🌱</Text><Text style={styles.emptyTitle}>{title}</Text><Text style={styles.emptyDesc}>{desc}</Text></View></SafeAreaView>;
 }
 function Info({ label, value }) { return <View style={styles.infoLine}><Text style={styles.infoLabel}>{label}</Text><Text style={styles.infoValue}>{value || '-'}</Text></View>; }
 function Milestone({ done, label }) { return <View style={styles.mile}><Text style={[styles.mileDot, done && styles.mileDone]}>{done ? '✓' : '○'}</Text><Text style={styles.mileText}>{label}</Text></View>; }
