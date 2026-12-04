@@ -1,5 +1,5 @@
 import React from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, StyleSheet, Text, TouchableOpacity, View, Modal, Pressable } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 const COLORS = {
@@ -46,6 +46,7 @@ export { MEALS, getMealText, getMealPhoto };
 
 export default function MealTodayCard({ item, className, title, editable = false, onMealPress }) {
   const { t } = useTranslation();
+  const [selectedPhoto, setSelectedPhoto] = React.useState(null);
   const ogunler = item?.ogunler || {};
   const isEmpty = !MEALS.some((meal) => getMealText(ogunler[meal.key]) || getMealPhoto(ogunler[meal.key]));
 
@@ -56,6 +57,7 @@ export default function MealTodayCard({ item, className, title, editable = false
       : t('parent.mealCard.institutionList');
 
   return (
+    <>
     <View style={styles.card}>
       <View style={styles.chipRow}>
         <Text style={styles.dateChip}>📅 {formatDate(item?.tarih || item?.baslangicTarihi)}</Text>
@@ -100,7 +102,9 @@ export default function MealTodayCard({ item, className, title, editable = false
             </View>
 
             {photo ? (
-              <Image source={{ uri: photo }} style={styles.mealPhoto} resizeMode="cover" />
+              <TouchableOpacity activeOpacity={0.85} onPress={() => setSelectedPhoto(photo)}>
+                <Image source={{ uri: photo }} style={styles.mealPhoto} resizeMode="cover" />
+              </TouchableOpacity>
             ) : (
               <View style={styles.emptyPhotoBox}>
                 <Text style={styles.emptyPhotoIcon}>{filled ? meal.icon : '+'}</Text>
@@ -110,6 +114,15 @@ export default function MealTodayCard({ item, className, title, editable = false
         );
       })}
     </View>
+    <Modal visible={!!selectedPhoto} transparent animationType="fade" statusBarTranslucent onRequestClose={() => setSelectedPhoto(null)}>
+      <Pressable style={styles.photoViewerBackdrop} onPress={() => setSelectedPhoto(null)}>
+        <TouchableOpacity style={styles.photoViewerClose} onPress={() => setSelectedPhoto(null)} activeOpacity={0.8}>
+          <Text style={styles.photoViewerCloseText}>✕</Text>
+        </TouchableOpacity>
+        {selectedPhoto ? <Image source={{ uri: selectedPhoto }} style={styles.photoViewerImage} resizeMode="contain" /> : null}
+      </Pressable>
+    </Modal>
+    </>
   );
 }
 
@@ -145,6 +158,10 @@ const styles = StyleSheet.create({
   emptyMealDesc: { color: '#A2A5B6' },
   editHint: { color: COLORS.primary, fontWeight: '900', fontSize: 12, marginTop: 7 },
   mealPhoto: { width: 112, height: 82, borderRadius: 18, marginLeft: 12, backgroundColor: '#fff' },
+  photoViewerBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.94)', justifyContent: 'center', alignItems: 'center', padding: 18 },
+  photoViewerImage: { width: '100%', height: '82%' },
+  photoViewerClose: { position: 'absolute', top: 48, right: 22, zIndex: 2, width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' },
+  photoViewerCloseText: { color: '#FFF', fontSize: 24, fontWeight: '800' },
   emptyPhotoBox: { width: 76, height: 76, borderRadius: 18, marginLeft: 12, backgroundColor: 'rgba(255,255,255,0.62)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.8)' },
   emptyPhotoIcon: { color: COLORS.primary, fontSize: 26, fontWeight: '900' },
 });
