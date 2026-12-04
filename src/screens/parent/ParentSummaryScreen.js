@@ -387,6 +387,7 @@ export default function ParentSummaryScreen({ navigation }) {
         {weeklyStar ? <WeeklyStarCard styles={styles} item={weeklyStar} /> : null}
       </ScrollView>
       <BirthdayPopup visible={isBirthday && birthdayPopupVisible} childName={childName} onClose={closeBirthdayPopup} styles={styles} />
+      </ThemedBackground>
     </SafeAreaView>
   );
 }
