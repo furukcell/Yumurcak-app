@@ -10,9 +10,7 @@
     "assetBundlePatterns": [
       "**/*"
     ],
-    "runtimeVersion": {
-      "policy": "appVersion"
-    },
+    "runtimeVersion": "sdk57-1.3.0",
     "updates": {
       "url": "https://u.expo.dev/522bbf0b-0a2c-4198-93b8-429848df9a43"
     },
