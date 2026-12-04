@@ -16,7 +16,7 @@ import { database } from '../../config/firebase';
 import { useAuth } from '../../context/AuthContext';
 import { useParentChild } from '../../context/ParentChildContext';
 import { useAppTheme } from '../../theme/ThemeProvider';
-import ThemePatternBackground from '../../components/ThemePatternBackground';
+import ThemedBackground from '../../components/ThemedBackground';
 import i18n from '../../i18n';
 
 export const THEME = {
@@ -495,7 +495,7 @@ export function ScreenShell({ title, emoji, navigation, children, subtitle }) {
 
   return (
     <SafeAreaView style={themedStyles.safeArea} edges={['top']}>
-      <ThemePatternBackground />
+      <ThemedBackground>
       <View style={themedStyles.header} onLayout={onHeaderLayout}>
         {navigation && canGoBack ? (
           <TouchableOpacity style={themedStyles.backButton} onPress={() => navigation.goBack()} activeOpacity={0.75}>
@@ -525,6 +525,7 @@ export function ScreenShell({ title, emoji, navigation, children, subtitle }) {
         {children}
       </ScrollView>
      </KeyboardAvoidingView>
+      </ThemedBackground>
     </SafeAreaView>
   );
 }
