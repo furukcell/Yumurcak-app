@@ -63,12 +63,26 @@ export default function MessageDetailScreen() {
   const { kullanici } = useAuth();
   const insets = useSafeAreaInsets();
 
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
+  const keyboardVisibleRef = useRef(false);
+
   useEffect(() => {
-    const eventName = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
-    const sub = Keyboard.addListener(eventName, () => {
-      setTimeout(() => listRef.current?.scrollToEnd?.({ animated: true }), 120);
+    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+    const showSub = Keyboard.addListener(showEvent, () => {
+      keyboardVisibleRef.current = true;
+      setKeyboardVisible(true);
+      setTimeout(() => listRef.current?.scrollToEnd?.({ animated: false }), 50);
+      setTimeout(() => listRef.current?.scrollToEnd?.({ animated: false }), 250);
     });
-    return () => sub.remove();
+    const hideSub = Keyboard.addListener(hideEvent, () => {
+      keyboardVisibleRef.current = false;
+      setKeyboardVisible(false);
+    });
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
   }, []);
 
   const currentUserId = kullanici?.uid || kullanici?.id;
@@ -341,6 +355,12 @@ export default function MessageDetailScreen() {
                 keyboardShouldPersistTaps="handled"
                 keyboardDismissMode="on-drag"
                 removeClippedSubviews={false}
+                onLayout={() => {
+                  if (keyboardVisibleRef.current) listRef.current?.scrollToEnd?.({ animated: false });
+                }}
+                onContentSizeChange={() => {
+                  if (keyboardVisibleRef.current) listRef.current?.scrollToEnd?.({ animated: false });
+                }}
                 ListHeaderComponent={
                   hasMore ? (
                     <TouchableOpacity style={styles.loadMoreButton} onPress={loadOlderMessages} disabled={loadingMore} activeOpacity={0.85}>
@@ -411,7 +431,7 @@ export default function MessageDetailScreen() {
             )}
         </View>
 
-        <View style={[styles.inputOuter, { paddingBottom: Math.max(insets.bottom, 8) }]} pointerEvents="box-none">
+        <View style={[styles.inputOuter, { paddingBottom: keyboardVisible ? 8 : Math.max(insets.bottom, 8) }]} pointerEvents="box-none">
             <View style={styles.inputBar}>
               <TouchableOpacity style={styles.inputTouchable} activeOpacity={1} onPress={focusInput}>
                 <TextInput
