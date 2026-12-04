@@ -3,7 +3,7 @@
     "name": "Yumurcak — Kreş ve Anaokulu Takip",
     "slug": "yumurcak-app-",
     "scheme": "yumurcak",
-    "version": "1.3.0",
+    "version": "1.3.1",
     "orientation": "portrait",
     "icon": "./icon.png",
     "userInterfaceStyle": "light",
@@ -27,7 +27,7 @@
     "android": {
       "package": "com.furukcell.yumurcakapp",
       "allowBackup": false,
-      "versionCode": 31,
+      "versionCode": 32,
       "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "foregroundImage": "./icon.png",
