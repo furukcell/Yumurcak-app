@@ -16,6 +16,7 @@ import { database } from '../../config/firebase';
 import { useAuth } from '../../context/AuthContext';
 import { useParentChild } from '../../context/ParentChildContext';
 import { useAppTheme } from '../../theme/ThemeProvider';
+import ThemePatternBackground from '../../components/ThemePatternBackground';
 import i18n from '../../i18n';
 
 export const THEME = {
@@ -41,7 +42,7 @@ function createStyles(theme) {
   const t = theme || THEME;
   return StyleSheet.create({
     safeArea: { flex: 1, backgroundColor: t.bg },
-    screen: { flex: 1, backgroundColor: t.bg },
+    screen: { flex: 1, backgroundColor: 'transparent' },
     scrollContent: { paddingHorizontal: 16, paddingTop: 12 },
     header: { minHeight: 64, paddingHorizontal: 16, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', backgroundColor: t.card, borderBottomWidth: 1, borderBottomColor: t.border },
     backButton: { minWidth: 72, flexDirection: 'row', alignItems: 'center', paddingVertical: 8 },
@@ -494,6 +495,7 @@ export function ScreenShell({ title, emoji, navigation, children, subtitle }) {
 
   return (
     <SafeAreaView style={themedStyles.safeArea} edges={['top']}>
+      <ThemePatternBackground />
       <View style={themedStyles.header} onLayout={onHeaderLayout}>
         {navigation && canGoBack ? (
           <TouchableOpacity style={themedStyles.backButton} onPress={() => navigation.goBack()} activeOpacity={0.75}>
