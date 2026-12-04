@@ -209,11 +209,10 @@ useEffect(() => {
 const createStyles = (theme) => StyleSheet.create({
   safeArea: {
     flex: 1,
-    position: 'relative',
     backgroundColor: theme.bg,
     paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 0) : 0,
   },
-  screen: { flex: 1, zIndex: 1, elevation: 1, backgroundColor: 'transparent' },
+  screen: { flex: 1, backgroundColor: 'transparent' },
   content: { paddingHorizontal: 18, paddingTop: 14, paddingBottom: 96 },
   topHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 },
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
