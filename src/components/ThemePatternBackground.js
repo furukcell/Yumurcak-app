@@ -13,6 +13,7 @@ export default function ThemePatternBackground({ opacity }) {
   return (
     <ImageBackground
       pointerEvents="none"
+      collapsable={false}
       source={theme.backgroundImage}
       resizeMode="cover"
       style={styles.wrap}
