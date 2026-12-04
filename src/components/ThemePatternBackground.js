@@ -2,8 +2,6 @@ import React from 'react';
 import { Image, View, StyleSheet } from 'react-native';
 import { useAppTheme } from '../theme/ThemeProvider';
 
-// Desen, ekran içeriğinin üstüne çıkmaması için ayrı ve negatif katmanlı
-// bir sarmalayıcı içinde çizilir. Android'de elevation sırası da sabitlenir.
 export default function ThemePatternBackground({ opacity }) {
   const { theme } = useAppTheme();
 
@@ -11,7 +9,7 @@ export default function ThemePatternBackground({ opacity }) {
 
   const imageOpacity = typeof opacity === 'number'
     ? opacity
-    : (typeof theme?.patternOpacity === 'number' ? theme.patternOpacity : 0.85);
+    : (typeof theme?.patternOpacity === 'number' ? theme.patternOpacity : 0.22);
 
   return (
     <View pointerEvents="none" style={styles.backgroundLayer}>
@@ -35,10 +33,12 @@ export default function ThemePatternBackground({ opacity }) {
 const styles = StyleSheet.create({
   backgroundLayer: {
     ...StyleSheet.absoluteFillObject,
-    zIndex: -1,
-    elevation: -1,
+    zIndex: 0,
+    elevation: 0,
   },
   image: {
     ...StyleSheet.absoluteFillObject,
+    zIndex: 0,
+    elevation: 0,
   },
 });
