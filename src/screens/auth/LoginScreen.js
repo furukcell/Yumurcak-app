@@ -201,16 +201,6 @@ export default function LoginScreen({ navigation }) {
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 24}
       >
-        <TouchableOpacity
-          style={s.langButton}
-          onPress={() => setLangMenuOpen(true)}
-          activeOpacity={0.8}
-        >
-          <Text style={s.langButtonText}>
-            {activeLang.flag} {activeLang.code.toUpperCase()} ▾
-          </Text>
-        </TouchableOpacity>
-
         <ScrollView
           style={s.scroll}
           contentContainerStyle={s.scrollIc}
@@ -232,6 +222,16 @@ export default function LoginScreen({ navigation }) {
 
             <Text style={s.welcome}>{t('auth.welcome')}</Text>
             <Text style={s.description}>{t('auth.description')}</Text>
+
+            <TouchableOpacity
+              style={s.langButton}
+              onPress={() => setLangMenuOpen(true)}
+              activeOpacity={0.8}
+            >
+              <Text style={s.langButtonText}>
+                {activeLang.flag} {activeLang.code.toUpperCase()} ▾
+              </Text>
+            </TouchableOpacity>
           </View>
 
           <View style={s.kart}>
@@ -413,14 +413,12 @@ const s = StyleSheet.create({
   },
 
   langButton: {
-    position: 'absolute',
-    top: Platform.OS === 'ios' ? 8 : 14,
-    right: 16,
-    zIndex: 20,
+    alignSelf: 'center',
+    marginTop: 14,
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
     borderWidth: 1,
     borderColor: COLORS.border,
     shadowColor: COLORS.blue,
