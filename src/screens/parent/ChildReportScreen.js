@@ -10,6 +10,7 @@ import { database } from '../../config/firebase';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import { translateMood } from '../../utils/moodLabel';
 import { getMealText } from '../../components/MealTodayCard';
+import ThemePatternBackground from '../../components/ThemePatternBackground';
 
 const THEME = { primary:'#6C3DEB', primarySoft:'#EFE8FF', green:'#20B45B', text:'#191A23', muted:'#707386', bg:'#F8F6FF', card:'#FFFFFF', border:'#EEEAF8' };
 const MEALS = [
@@ -126,6 +127,7 @@ export default function ChildReportScreen() {
 
   if (loading) return <View style={styles.center}><ActivityIndicator size="large" color={THEME.primary}/><Text style={styles.loadingText}>{t('parent.childReport.loading')}</Text></View>;
   return <SafeAreaView style={styles.safeArea}>
+    <ThemePatternBackground />
     <View style={styles.header}><TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}><Text style={styles.backArrow}>‹</Text><Text style={styles.backLabel}>{t('parent.childReport.back')}</Text></TouchableOpacity><Text style={styles.headerTitle}>{child?.ad || child?.adSoyad || t('parent.childReport.headerFallback')}</Text><View style={styles.headerSpacer}/></View>
     {reports.length === 0 ? <View style={styles.emptyState}><Text style={styles.emptyIcon}>📝</Text><Text style={styles.emptyTitle}>{t('parent.childReport.noReportsTitle')}</Text><Text style={styles.emptyDesc}>{t('parent.childReport.noReportsDesc')}</Text></View> : <FlatList data={reports} renderItem={renderItem} keyExtractor={(item) => item.id} contentContainerStyle={styles.list} showsVerticalScrollIndicator={false}/>} 
   </SafeAreaView>;
