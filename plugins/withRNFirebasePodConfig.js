@@ -34,7 +34,7 @@ module.exports = function withRNFirebasePodConfig(config) {
         "FirebaseSessions"
       ];
 
-      const marker = "# RNFirebase modular headers (Expo 54)";
+      const marker = "# RNFirebase modular headers (Expo 57)";
       if (!podfile.includes(marker)) {
         const lines = modularPods
           .map((name) => "  pod '" + name + "', :modular_headers => true")

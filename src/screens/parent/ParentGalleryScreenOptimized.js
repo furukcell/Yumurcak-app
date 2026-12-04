@@ -6,6 +6,7 @@ import { VideoView, useVideoPlayer } from 'expo-video';
 import { database } from '../../config/firebase';
 import { useAuth } from '../../context/AuthContext';
 import { saveGalleryMediaToDevice } from '../../utils/saveGalleryMedia';
+import ThemedBackground from '../../components/ThemedBackground';
 
 const THEME = {
   primary: '#6C3DEB',
@@ -334,6 +335,7 @@ export default function ParentGalleryScreenOptimized({ navigation }) {
 
   return (
     <SafeAreaView style={styles.safeArea}>
+      <ThemedBackground>
       <View style={styles.header}>{navigation?.canGoBack?.() ? <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}><Text style={styles.backText}>‹ {t('parent.gallery.back')}</Text></TouchableOpacity> : <View style={styles.backButton} />}<View style={{ flex: 1, alignItems: 'center' }}><Text style={styles.headerTitle}>{t('parent.gallery.title')}</Text><Text style={styles.headerSub}>{t('parent.gallery.headerSub')}</Text></View><Text style={styles.headerIcon}>🖼️</Text></View>
       <ScrollView style={styles.screen} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Text style={styles.sectionTitle}>{t('parent.gallery.activeGallery')}</Text>
@@ -343,13 +345,14 @@ export default function ParentGalleryScreenOptimized({ navigation }) {
         })}
       </ScrollView>
       {renderViewer()}
+      </ThemedBackground>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: THEME.bg, paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 0) : 0 },
-  screen: { flex: 1, backgroundColor: THEME.bg },
+  screen: { flex: 1, backgroundColor: 'transparent' },
   content: { padding: 16, paddingBottom: 96 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: THEME.bg },
   loadingText: { marginTop: 10, color: THEME.muted, fontWeight: '800' },

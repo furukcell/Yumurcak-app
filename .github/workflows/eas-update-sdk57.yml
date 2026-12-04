@@ -1,0 +1,32 @@
+name: EAS Update (SDK 57 Preview)
+
+on:
+  push:
+    branches:
+      - upgrade/expo-sdk-57
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out SDK 57 branch
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.13.0
+
+      - name: Setup EAS CLI
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps
+
+      # Publish SDK 57 JavaScript/assets to the EAS branch used by the preview channel.
+      # This workflow is isolated from main and never publishes to production.
+      - name: Publish SDK 57 Preview OTA
+        run: eas update --branch main --message "${{ github.event.head_commit.message }}" --non-interactive

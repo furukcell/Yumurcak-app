@@ -5,7 +5,7 @@ import { ref, onValue } from 'firebase/database';
 import { database } from '../../config/firebase';
 import { useNodeList, useParentBase, LoadingScreen, EmptyState } from './parentShared';
 import { useAppTheme } from '../../theme/ThemeProvider';
-import ThemePatternBackground from '../../components/ThemePatternBackground';
+import ThemedBackground from '../../components/ThemedBackground';
 import AppNotificationButton from '../../components/AppNotificationButton';
 import { useUnreadMessagesCount } from '../../utils/messageHelpers';
 import { uyumGorunurMu } from '../../utils/uyum';
@@ -104,7 +104,7 @@ useEffect(() => {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ThemePatternBackground />
+      <ThemedBackground>
       <ScrollView style={styles.screen} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.topHeader}>
           <View style={{ flex: 1 }}>
@@ -202,6 +202,7 @@ useEffect(() => {
           <Text style={styles.logoutText}>↩ {t('parent.dashboard.logout')}</Text>
         </TouchableOpacity>
       </ScrollView>
+      </ThemedBackground>
     </SafeAreaView>
   );
 }

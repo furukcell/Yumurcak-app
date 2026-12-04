@@ -13,6 +13,7 @@ workflows:
       - name: Check Expo SDK dependencies
         script: |
           npx expo install --fix
+          npx expo-doctor
       - name: Setup EAS
         script: |
           npm install -g eas-cli
@@ -37,6 +38,7 @@ workflows:
       - name: Check Expo SDK dependencies
         script: |
           npx expo install --fix
+          npx expo-doctor
       - name: Setup EAS
         script: |
           npm install -g eas-cli
@@ -64,6 +66,7 @@ workflows:
       - name: Check Expo SDK dependencies
         script: |
           npx expo install --fix
+          npx expo-doctor
       - name: Setup EAS
         script: |
           npm install -g eas-cli

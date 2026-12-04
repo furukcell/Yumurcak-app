@@ -11,6 +11,7 @@ import {
   ActivityIndicator,
   Alert,
   FlatList,
+  Keyboard,
   Platform,
   StyleSheet,
   Text,
@@ -18,7 +19,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { KeyboardStickyView } from 'react-native-keyboard-controller';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import {
   endBefore,
   get,
@@ -61,6 +62,28 @@ export default function MessageDetailScreen() {
   const route = useRoute();
   const { kullanici } = useAuth();
   const insets = useSafeAreaInsets();
+
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
+  const keyboardVisibleRef = useRef(false);
+
+  useEffect(() => {
+    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+    const showSub = Keyboard.addListener(showEvent, () => {
+      keyboardVisibleRef.current = true;
+      setKeyboardVisible(true);
+      setTimeout(() => listRef.current?.scrollToEnd?.({ animated: false }), 50);
+      setTimeout(() => listRef.current?.scrollToEnd?.({ animated: false }), 250);
+    });
+    const hideSub = Keyboard.addListener(hideEvent, () => {
+      keyboardVisibleRef.current = false;
+      setKeyboardVisible(false);
+    });
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
 
   const currentUserId = kullanici?.uid || kullanici?.id;
   const currentRole = kullanici?.rol || 'kullanici';
@@ -296,6 +319,11 @@ export default function MessageDetailScreen() {
   };
 
   return (
+    <KeyboardAvoidingView
+      style={styles.keyboardAvoiding}
+      behavior="padding"
+      keyboardVerticalOffset={0}
+    >
     <View style={[styles.safeArea, { paddingTop: insets.top }]}>
         <View style={styles.header}>
           <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()} activeOpacity={0.75}>
@@ -327,6 +355,12 @@ export default function MessageDetailScreen() {
                 keyboardShouldPersistTaps="handled"
                 keyboardDismissMode="on-drag"
                 removeClippedSubviews={false}
+                onLayout={() => {
+                  if (keyboardVisibleRef.current) listRef.current?.scrollToEnd?.({ animated: false });
+                }}
+                onContentSizeChange={() => {
+                  if (keyboardVisibleRef.current) listRef.current?.scrollToEnd?.({ animated: false });
+                }}
                 ListHeaderComponent={
                   hasMore ? (
                     <TouchableOpacity style={styles.loadMoreButton} onPress={loadOlderMessages} disabled={loadingMore} activeOpacity={0.85}>
@@ -397,10 +431,7 @@ export default function MessageDetailScreen() {
             )}
         </View>
 
-        <KeyboardStickyView
-          offset={{ closed: 0, opened: 0 }}
-        >
-          <View style={[styles.inputOuter, { paddingBottom: insets.bottom }]} pointerEvents="box-none">
+        <View style={[styles.inputOuter, { paddingBottom: keyboardVisible ? 8 : Math.max(insets.bottom, 8) }]} pointerEvents="box-none">
             <View style={styles.inputBar}>
               <TouchableOpacity style={styles.inputTouchable} activeOpacity={1} onPress={focusInput}>
                 <TextInput
@@ -428,14 +459,15 @@ export default function MessageDetailScreen() {
                 {sending ? <ActivityIndicator color="#FFF" /> : <Text style={styles.sendText}>Gönder</Text>}
               </TouchableOpacity>
             </View>
-          </View>
-        </KeyboardStickyView>
+        </View>
     </View>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  keyboardAvoiding: { flex: 1 },
   safeArea: { flex: 1, backgroundColor: THEME.bg },
   header: {
     paddingHorizontal: 14,
