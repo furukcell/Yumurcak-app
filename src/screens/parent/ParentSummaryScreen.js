@@ -17,7 +17,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTranslation } from 'react-i18next';
 import { useNodeList, useParentBase, LoadingScreen, EmptyState, toDateKey, useDailyAiComment } from './parentShared';
 import { useAppTheme } from '../../theme/ThemeProvider';
-import ThemePatternBackground from '../../components/ThemePatternBackground';
+import ThemedBackground from '../../components/ThemedBackground';
 import { useUnreadMessagesCount } from '../../utils/messageHelpers';
 import { getWeekKey } from '../../utils/weeklyBadges';
 import MonthlyDocumentPdfBar from '../../components/MonthlyDocumentPdfBar';
@@ -350,7 +350,7 @@ export default function ParentSummaryScreen({ navigation }) {
 
   if (loading) return <LoadingScreen text={t('parent.summary.loading')} />;
   if (!selectedChild) {
-    return <SafeAreaView style={styles.safeArea}><ThemePatternBackground /><View style={styles.emptyWrap}><EmptyState icon="👧" title={t('parent.summary.noChildTitle')} desc={t('parent.summary.noChildDesc')} /></View></SafeAreaView>;
+    return <SafeAreaView style={styles.safeArea}><ThemedBackground><View style={styles.emptyWrap}><EmptyState icon="👧" title={t('parent.summary.noChildTitle')} desc={t('parent.summary.noChildDesc')} /></View></ThemedBackground></SafeAreaView>;
   }
 
   const mealsSummary = buildMealSummary(todayReport, todayMeal, t);
@@ -369,7 +369,7 @@ export default function ParentSummaryScreen({ navigation }) {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ThemePatternBackground />
+      <ThemedBackground>
       {isBirthday ? <BirthdayCelebrationOverlay styles={styles} /> : null}
       <ScrollView style={styles.screen} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.topHeader}><View style={{ flex: 1 }}><Text style={styles.logo} numberOfLines={1}>{t('parent.summary.title')}</Text><Text style={styles.brandSub}>{kresAdi || 'Yumurcak'} · {formatDate(today)}</Text></View>{isBirthday ? <Text style={styles.birthdayTopBadge}>🎂 {t('parent.summary.birthdayBadge')}</Text> : null}<TouchableOpacity onPress={() => navigation.navigate('ParentProfile')} style={styles.profileButton} activeOpacity={0.82}>{parentPhotoUrl ? <Image source={{ uri: parentPhotoUrl }} style={styles.profileImage} /> : <Text style={styles.profileButtonText}>👤</Text>}</TouchableOpacity></View>
