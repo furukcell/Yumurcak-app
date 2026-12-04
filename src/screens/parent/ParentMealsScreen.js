@@ -179,7 +179,7 @@ export default function ParentMealsScreen({ navigation }) {
                   monthLabel={formatMonthLabel(currentMonthKey, t)}
                   theme={THEME}
                 />
-                {monthlyMeals.map((item) => <MealCard key={item.id} item={item} t={t} />)}
+                {monthlyMeals.map((item) => <MealCard key={item.id} item={item} t={t} onPhotoPress={setSelectedPhoto} />)}
               </>
             )
           ) : null}
@@ -198,7 +198,7 @@ export default function ParentMealsScreen({ navigation }) {
   );
 }
 
-function MealCard({ item, t }) {
+function MealCard({ item, t, onPhotoPress }) {
   const ogunler = item.ogunler || {};
   const isMonthly = item.kaynak === 'admin_aylik' || item.kaynak === 'ogretmen_aylik';
 
@@ -209,9 +209,9 @@ function MealCard({ item, t }) {
       </Text>
       <Text style={[styles.cardTitle, { marginTop: 8 }]}>{item.baslik || t('parent.mealCard.defaultTitle')}</Text>
       <Text style={styles.cardText}>📅 {formatDisplayDate(item.tarih || item.baslangicTarihi)}</Text>
-      {renderMeal(t('parent.mealCard.mealName.kahvalti'), '🥐', ogunler.kahvalti, setSelectedPhoto)}
-      {renderMeal(t('parent.mealCard.mealName.ogle'), '🍲', ogunler.ogle, setSelectedPhoto)}
-      {renderMeal(t('parent.mealCard.mealName.araOgun'), '🍎', ogunler.araOgun, setSelectedPhoto)}
+      {renderMeal(t('parent.mealCard.mealName.kahvalti'), '🥐', ogunler.kahvalti, onPhotoPress)}
+      {renderMeal(t('parent.mealCard.mealName.ogle'), '🍲', ogunler.ogle, onPhotoPress)}
+      {renderMeal(t('parent.mealCard.mealName.araOgun'), '🍎', ogunler.araOgun, onPhotoPress)}
     </View>
   );
 }
