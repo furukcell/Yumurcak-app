@@ -5,7 +5,7 @@
     "authKullaniciIndex": {
       "$authUid": {
         ".read": "auth != null && auth.uid === $authUid",
-        ".write": "auth != null && (auth.uid === 'K966myrwH1arMN0Wfl5FXJhc4T03' || auth.uid === $authUid || root.child('kullanicilar').child(root.child('authKullaniciIndex').child(auth.uid).val()).child('rol').val() === 'yonetici')"
+        ".write": "auth != null && (auth.uid === 'K966myrwH1arMN0Wfl5FXJhc4T03' || auth.uid === $authUid || (root.child('kullanicilar').child(root.child('authKullaniciIndex').child(auth.uid).val()).child('rol').val() === 'yonetici' || ((root.child('kullanicilar').child(root.child('authKullaniciIndex').child(auth.uid).val()).child('roller').child('0').val() === 'ogretmen' && root.child('kullanicilar').child(root.child('authKullaniciIndex').child(auth.uid).val()).child('roller').child('1').val() === 'yonetici') || (root.child('kullanicilar').child(root.child('authKullaniciIndex').child(auth.uid).val()).child('roller').child('0').val() === 'yonetici' && root.child('kullanicilar').child(root.child('authKullaniciIndex').child(auth.uid).val()).child('roller').child('1').val() === 'ogretmen'))))"
       }
     },
     "authPushTokenIndex": {
@@ -27,7 +27,7 @@
       ],
       "$uid": {
         ".read": "auth != null && (auth.uid === 'K966myrwH1arMN0Wfl5FXJhc4T03' || root.child('kullanicilar').child(root.child('authKullaniciIndex').child(auth.uid).val()).child('kresId').val() === data.child('kresId').val())",
-        ".write": "auth != null && (auth.uid === 'K966myrwH1arMN0Wfl5FXJhc4T03' || root.child('kullanicilar').child(root.child('authKullaniciIndex').child(auth.uid).val()).child('rol').val() === 'superadmin' || root.child('authKullaniciIndex').child(auth.uid).val() === $uid || (root.child('kullanicilar').child(root.child('authKullaniciIndex').child(auth.uid).val()).child('rol').val() === 'yonetici' && root.child('kullanicilar').child(root.child('authKullaniciIndex').child(auth.uid).val()).child('kresId').val() === (data.exists() ? data.child('kresId').val() : newData.child('kresId').val())))"
+        ".write": "auth != null && (auth.uid === 'K966myrwH1arMN0Wfl5FXJhc4T03' || root.child('kullanicilar').child(root.child('authKullaniciIndex').child(auth.uid).val()).child('rol').val() === 'superadmin' || root.child('authKullaniciIndex').child(auth.uid).val() === $uid || ((root.child('kullanicilar').child(root.child('authKullaniciIndex').child(auth.uid).val()).child('rol').val() === 'yonetici' || ((root.child('kullanicilar').child(root.child('authKullaniciIndex').child(auth.uid).val()).child('roller').child('0').val() === 'ogretmen' && root.child('kullanicilar').child(root.child('authKullaniciIndex').child(auth.uid).val()).child('roller').child('1').val() === 'yonetici') || (root.child('kullanicilar').child(root.child('authKullaniciIndex').child(auth.uid).val()).child('roller').child('0').val() === 'yonetici' && root.child('kullanicilar').child(root.child('authKullaniciIndex').child(auth.uid).val()).child('roller').child('1').val() === 'ogretmen'))) && root.child('kullanicilar').child(root.child('authKullaniciIndex').child(auth.uid).val()).child('kresId').val() === (data.exists() ? data.child('kresId').val() : newData.child('kresId').val())))"
       }
     },
     "kresler": {
@@ -44,7 +44,7 @@
       ],
       "$sinifId": {
         ".read": "auth != null && (auth.uid === 'K966myrwH1arMN0Wfl5FXJhc4T03' || root.child('kullanicilar').child(root.child('authKullaniciIndex').child(auth.uid).val()).child('kresId').val() === data.child('kresId').val())",
-        ".write": "auth != null && (auth.uid === 'K966myrwH1arMN0Wfl5FXJhc4T03' || root.child('kullanicilar').child(root.child('authKullaniciIndex').child(auth.uid).val()).child('rol').val() === 'superadmin' || root.child('kullanicilar').child(root.child('authKullaniciIndex').child(auth.uid).val()).child('rol').val() === 'yonetici')"
+        ".write": "auth != null && (auth.uid === 'K966myrwH1arMN0Wfl5FXJhc4T03' || root.child('kullanicilar').child(root.child('authKullaniciIndex').child(auth.uid).val()).child('rol').val() === 'superadmin' || (root.child('kullanicilar').child(root.child('authKullaniciIndex').child(auth.uid).val()).child('rol').val() === 'yonetici' || ((root.child('kullanicilar').child(root.child('authKullaniciIndex').child(auth.uid).val()).child('roller').child('0').val() === 'ogretmen' && root.child('kullanicilar').child(root.child('authKullaniciIndex').child(auth.uid).val()).child('roller').child('1').val() === 'yonetici') || (root.child('kullanicilar').child(root.child('authKullaniciIndex').child(auth.uid).val()).child('roller').child('0').val() === 'yonetici' && root.child('kullanicilar').child(root.child('authKullaniciIndex').child(auth.uid).val()).child('roller').child('1').val() === 'ogretmen'))))"
       }
     },
     "cocuklar": {
@@ -406,7 +406,7 @@
       "$teacherId": {
         ".read": "auth != null && (auth.uid === 'K966myrwH1arMN0Wfl5FXJhc4T03' || root.child('authKullaniciIndex').child(auth.uid).val() === $teacherId || root.child('kullanicilar').child(root.child('authKullaniciIndex').child(auth.uid).val()).child('rol').val() === 'yonetici' || root.child('kullanicilar').child(root.child('authKullaniciIndex').child(auth.uid).val()).child('rol').val() === 'superadmin')"
       },
-      ".write": "auth != null && (auth.uid === 'K966myrwH1arMN0Wfl5FXJhc4T03' || root.child('kullanicilar').child(root.child('authKullaniciIndex').child(auth.uid).val()).child('rol').val() === 'yonetici')"
+      ".write": "auth != null && (auth.uid === 'K966myrwH1arMN0Wfl5FXJhc4T03' || (root.child('kullanicilar').child(root.child('authKullaniciIndex').child(auth.uid).val()).child('rol').val() === 'yonetici' || ((root.child('kullanicilar').child(root.child('authKullaniciIndex').child(auth.uid).val()).child('roller').child('0').val() === 'ogretmen' && root.child('kullanicilar').child(root.child('authKullaniciIndex').child(auth.uid).val()).child('roller').child('1').val() === 'yonetici') || (root.child('kullanicilar').child(root.child('authKullaniciIndex').child(auth.uid).val()).child('roller').child('0').val() === 'yonetici' && root.child('kullanicilar').child(root.child('authKullaniciIndex').child(auth.uid).val()).child('roller').child('1').val() === 'ogretmen'))))"
     },
     "kresCocuklari": {
       ".read": "auth != null && auth.uid === 'K966myrwH1arMN0Wfl5FXJhc4T03'",
