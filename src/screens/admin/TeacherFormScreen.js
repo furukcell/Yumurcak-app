@@ -81,8 +81,10 @@ export default function TeacherFormScreen() {
       const nextSinifIds = Array.from(new Set(sinifIds.map(String).filter(Boolean)));
       // Legacy ekranlar tek sınıf alanını kullanmaya devam eder; çoklu atama için sinifIds dizisi saklanır.
       const nextSinifId = nextSinifIds[0] || '';
-      const teacherSnap = await get(ref(database, `kullanicilar/${id}`));
-      const oldTeacher = teacherSnap.exists() ? (teacherSnap.val() || {}) : {};
+      // Yeni öğretmen kaydında henüz veritabanında olmayan ID'yi okumaya çalışma;
+      // Firebase kuralları mevcut kreş kaydı bulunmadığı için bu okumayı reddedebilir.
+      const teacherSnap = teacherId ? await get(ref(database, `kullanicilar/${id}`)) : null;
+      const oldTeacher = teacherSnap?.exists() ? (teacherSnap.val() || {}) : {};
       const kaydedilenSifre = sifre.trim() || oldTeacher.sifre || '123456';
 
       if (kaydedilenSifre.length < 6) {
