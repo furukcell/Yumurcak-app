@@ -7,7 +7,8 @@ import { View, Text, TextInput, StyleSheet, TouchableOpacity, ScrollView, Alert,
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useHeaderHeight } from '@react-navigation/elements';
 import { ref, get, update, query, orderByChild, equalTo } from 'firebase/database';
-import { getAuth } from 'firebase/auth';
+import { createUserWithEmailAndPassword, getAuth, signOut } from 'firebase/auth';
+import { getApps, initializeApp } from 'firebase/app';
 import { database, firebaseConfig } from '../../config/firebase';
 import { generateId } from '../../utils/id';
 import { usernameToEmail, normalizeUsername } from '../../utils/authHelpers';
@@ -16,29 +17,6 @@ import { useRoute, useNavigation } from '@react-navigation/native';
 import { useAuth } from '../../context/AuthContext';
 import AppSuccessToast from '../../components/AppSuccessToast';
 import { useTranslation } from 'react-i18next';
-
-// Firebase Auth hesabını REST API ile oluşturur. SDK'nın ikincil app/oturum
-// mekanizmasını kullanmadığı için giriş yapmış yöneticinin oturumuna dokunmaz.
-async function createAuthUserRest(email, password) {
-  const res = await fetch(
-    `https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${firebaseConfig.apiKey}`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password, returnSecureToken: false }),
-    }
-  );
-  const json = await res.json();
-  if (!res.ok) {
-    const msg = json?.error?.message || 'UNKNOWN';
-    const err = new Error(msg);
-    if (msg.startsWith('EMAIL_EXISTS')) err.code = 'auth/email-already-in-use';
-    else if (msg.startsWith('WEAK_PASSWORD')) err.code = 'auth/weak-password';
-    else err.code = `auth/${msg.toLowerCase()}`;
-    throw err;
-  }
-  return json.localId;
-}
 
 export default function TeacherFormScreen() {
   const headerHeight = useHeaderHeight();
@@ -119,8 +97,10 @@ export default function TeacherFormScreen() {
       let authUid = oldTeacher.authUid || null;
 
       if (!authUid) {
-        // SDK yerine REST: yöneticinin oturumu hiçbir şekilde etkilenmez.
-        authUid = await createAuthUserRest(email, kaydedilenSifre);
+        const secondaryAuth = getSecondaryAuth();
+        const credential = await createUserWithEmailAndPassword(secondaryAuth, email, kaydedilenSifre);
+        authUid = credential.user.uid;
+        await signOut(secondaryAuth).catch(() => {});
       }
 
       const nextKresId = oldTeacher.kresId || kullanici?.kresId || 'default-kres';
@@ -187,28 +167,7 @@ export default function TeacherFormScreen() {
         updates[`kresSiniflari/${classKresId}/${classId}`] = true;
       });
 
-      try {
-        await update(ref(database), updates);
-      } catch (e) {
-        // TEŞHİS: izin hatasında hangi yolun reddedildiğini bul ve göster.
-        if (/permission/i.test(e?.message || '')) {
-          const denied = [];
-          for (const [p, v] of Object.entries(updates)) {
-            try {
-              await update(ref(database), { [p]: v });
-            } catch {
-              denied.push(p);
-            }
-          }
-          const uid = getAuth().currentUser?.uid;
-          throw new Error(
-            `Reddedilen: ${denied.length ? denied.join(' | ') : '(tek tek yazınca hepsi geçti)'}\n` +
-            `uid=${uid} rol=${kullanici?.rol} kres=${kullanici?.kresId} yeniKres=${nextKresId}`
-          );
-        }
-        throw e;
-      }
-
+      await update(ref(database), updates);
       setSuccessToast(true);
       setTimeout(() => navigation.goBack(), 900);
     } catch (error) {
@@ -305,6 +264,13 @@ export default function TeacherFormScreen() {
      </KeyboardAvoidingView>
     </View>
   );
+}
+
+function getSecondaryAuth() {
+  const name = 'yumurcak-teacher-create';
+  const existing = getApps().find((app) => app.name === name);
+  const app = existing || initializeApp(firebaseConfig, name);
+  return getAuth(app);
 }
 
 const styles = StyleSheet.create({
