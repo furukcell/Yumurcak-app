@@ -29,6 +29,10 @@ export default function RootNavigator() {
   const [selectedPanelRole, setSelectedPanelRole] = useState(null);
   const [panelPreferenceLoaded, setPanelPreferenceLoaded] = useState(false);
 
+  // Kurum splash görselini ekrana basmadan önce indirme önbelleğine al.
+  // İndirme sürerken siyah ekran yerine standart yükleme ekranı gösterilir.
+  const [splashImageStatus, setSplashImageStatus] = useState({ url: null, status: 'idle' });
+
   // Kreşe özel splash ekranı, veri hızlı yüklendiğinde göz açıp kapayana kadar
   // (birkaç yüz milisaniye) kaybolup fark edilmiyordu. Veri ne kadar hızlı
   // gelirse gelsin splash'i en az 3 saniye ekranda tutmak için bu sayaç kullanılıyor.
@@ -46,6 +50,35 @@ export default function RootNavigator() {
   }, [kullanici?.uid]);
 
   const role = kullanici?.rol;
+
+  const splashUrl = role !== ROLLER.SUPERADMIN ? kres?.splashUrl : null;
+
+  useEffect(() => {
+    if (!splashUrl) {
+      setSplashImageStatus({ url: null, status: 'idle' });
+      return undefined;
+    }
+
+    let cancelled = false;
+    setSplashImageStatus({ url: splashUrl, status: 'loading' });
+
+    Image.prefetch(splashUrl)
+      .then((success) => {
+        if (!cancelled) {
+          setSplashImageStatus({
+            url: splashUrl,
+            status: success ? 'ready' : 'error',
+          });
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setSplashImageStatus({ url: splashUrl, status: 'error' });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [splashUrl]);
   const roles = Array.isArray(kullanici?.roller) ? kullanici.roller : [role];
   const hasDualPanel = roles.includes(ROLLER.OGRETMEN) && roles.includes(ROLLER.YONETICI);
   const activeRole = hasDualPanel ? (selectedPanelRole || null) : role;
@@ -215,6 +248,11 @@ export default function RootNavigator() {
 
   const subscriptionStatus = useMemo(() => getSubscriptionStatus(subscription), [subscription]);
 
+  const splashImagePending = Boolean(splashUrl) &&
+    (splashImageStatus.url !== splashUrl || splashImageStatus.status === 'loading');
+  const splashImageReady = Boolean(splashUrl) &&
+    splashImageStatus.url === splashUrl && splashImageStatus.status === 'ready';
+
   const withTheme = (screen) => (
     <ThemeProvider
       kresId={kresId}
@@ -225,8 +263,8 @@ export default function RootNavigator() {
     </ThemeProvider>
   );
 
-    if (yukleniyor || subLoading || !subscriptionReady || !minSplashSuresiDoldu || (hasDualPanel && !panelPreferenceLoaded)) {
-    if (role !== ROLLER.SUPERADMIN && kres?.splashUrl) {
+    if (yukleniyor || subLoading || !subscriptionReady || !minSplashSuresiDoldu || (hasDualPanel && !panelPreferenceLoaded) || splashImagePending) {
+    if (role !== ROLLER.SUPERADMIN && splashImageReady) {
       return (
         <View style={s.customSplash}>
           <Image source={{ uri: kres.splashUrl }} style={s.customSplashImage} resizeMode="cover" />
@@ -402,11 +440,13 @@ const s = StyleSheet.create({
 
   customSplash: {
     flex: 1,
-    backgroundColor: '#000',
+    backgroundColor: '#FFF7E8',
   },
 
   customSplashImage: {
     ...StyleSheet.absoluteFillObject,
+    width: '100%',
+    height: '100%',
   },
 
   customSplashSpinner: {
