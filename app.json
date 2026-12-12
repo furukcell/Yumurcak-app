@@ -85,6 +85,10 @@
           "harikacocuklar": {
             "image": "./assets/brand-icons/harikacocuklar.png",
             "prerendered": true
+             },
+             "yalcinanaokulu": {
+              "image": "./assets/brand-icons/yalcinanaokulu.png",
+              "prerendered": true
           }
         }
       ],
